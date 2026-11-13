@@ -1,11 +1,6 @@
 ---
 name: azure-devops-create-pr
-description: >-
-  Create Azure Repos pull requests through Azure DevOps MCP when the user asks to
-  open a PR or submit committed branch changes. Ask which SPECs to include in the
-  description and which work item IDs to associate, then create the PR without
-  validating work item correctness. Does not activate for researching or designing
-  PR workflows, code review alone, or GitHub-hosted PRs.
+description: Explicit-only Azure DevOps PR creation.
 license: MIT
 ---
 

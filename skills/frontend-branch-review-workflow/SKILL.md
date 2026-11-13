@@ -1,6 +1,6 @@
 ---
 name: frontend-branch-review-workflow
-description: Review a source branch's committed frontend contribution against a target by pinning source, target and merge-base SHAs. Requires two independent passes per selected risk scope and validated findings; excludes uncommitted changes, checkout edits and unit-test-only suggestions.
+description: Explicit-only frontend branch review.
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-staged-review-workflow
-description: Review only git-staged frontend changes with independent sub-agents, at least two passes per selected risk scope, frozen index evidence and validated findings. Excludes checkout edits and unit-test-only suggestions.
+description: Explicit-only staged frontend review.
 license: MIT
 ---
 

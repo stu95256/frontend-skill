@@ -1,7 +1,6 @@
 ---
 name: frontend-staged-commit-message
-description: 'Generate five English commit-subject options from staged frontend changes, offer three new branch names when on master,
-  and commit the staged changes with the message the user selects. Never stages files or runs fixes.'
+description: Explicit-only staged frontend commit message.
 license: MIT
 ---
 
