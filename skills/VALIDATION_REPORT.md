@@ -1,6 +1,17 @@
 # VS Code Chat Catalog Validation Report
 
-Updated: 2026-11-03
+Updated: 2026-11-13
+
+## Skill catalog consolidation — 2026-11-13
+
+Three overlapping entrypoints were retired: `antd` was consolidated into `ant-design`, `writing-skills` into `skill-creator`, and `tailwind-design-system` into `design-system-patterns` with its Tailwind v4 material retained as on-demand references. The frontend design, implementation, and audit descriptions now state mutually narrower trigger boundaries.
+
+- Catalog validation passed for **57 Skills, 10 agents and two instructions**. The manifest and installer expose **28 core Skills** by default and 29 additional specialist Skills through `--skills all`.
+- Core descriptions total 6,501 characters, below the validator's 7,000-character budget. Names, descriptions and repository-relative paths total 8,117 characters for the core profile versus 17,027 for the complete catalog.
+- All seven changed Skills passed both the bundled quick validator and the official Agent Skills reference validator at commit `83021e2be457a9b6679148719c1f6074f0ad975e`.
+- In UTF-8 mode with Git Bash on `PATH`, unittest discovery ran all 26 tests in 86.422 seconds with no failures or skips.
+- The installer test and a direct isolated Git Bash run both passed. Bash syntax passed; the core profile installed 28 Skills, the full profile installed 57, switching back to core removed on-demand catalog entries, the three retired duplicate directories remained absent, and an unrelated personal customization was preserved.
+- Editor diagnostics for the changed Python files and `git diff --check` reported no errors. Live VS Code discovery, BYOK worker execution and installation into the real personal catalog were not exercised.
 
 ## Review evidence and recovery pass — 2026-11-03
 

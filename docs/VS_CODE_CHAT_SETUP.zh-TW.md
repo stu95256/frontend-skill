@@ -21,7 +21,13 @@ bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
 
-安裝器會合併本專案提供的檔案，並清理本 catalog 明列退役的 Skill 目錄與 Agent 檔案；其他個人自訂內容、VS Code 設定與 BYOK credentials 都會保留。
+預設安裝 28 個 core Skills，以降低每次 session 的 skill discovery context。只有確實需要全部 specialist Skills 時才使用：
+
+```bash
+bash scripts/install-vscode-chat.sh --skills all
+```
+
+安裝器會安裝所選 profile、移除本 catalog 擁有但不屬於該 profile 的 Skill，並清理明列退役的 Skill 目錄與 Agent 檔案；其他名稱的個人自訂內容、VS Code 設定與 BYOK credentials 都會保留。
 
 Skills 的 `~/.copilot/skills` 是官方支援位置。Local 在 UI 建立的個人 agents／instructions 則可存於 Profile storage；不能只看到檔案已複製就視為載入成功。現行上游來源也會搜尋 `~/.copilot/agents`、`~/.copilot/instructions`，實際仍以目標版本的 Open Customizations／Diagnostics 為準。若未出現，將安裝位置加入該 Profile 的 `chat.agentFilesLocations`、`chat.instructionsFilesLocations`，或使用 Local 的 Customizations UI／專案 `.github/agents`、`.github/instructions`；使用 `--target` 自訂路徑時尤其需要確認。避免在多處保留同名 agents。
 

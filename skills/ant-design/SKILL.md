@@ -1,6 +1,6 @@
 ---
 name: ant-design
-description: Decision guide for antd 6.x, Ant Design Pro 5/ProComponents, Ant Design X v2, and the offline `@ant-design/cli`. Use for component selection, theming/tokens, SSR, a11y, performance, routing/access/CRUD, AI/chat UI patterns, local API lookup, debugging, migration, and usage analysis.
+description: Implement, debug, migrate, or review Ant Design projects across antd, ProComponents, and Ant Design X. Use for Ant Design component selection, tokens, SSR, accessibility, performance, or offline `@ant-design/cli` lookup.
 ---
 
 # Ant Design

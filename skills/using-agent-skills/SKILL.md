@@ -15,6 +15,9 @@ Use Copilot's skill discovery instead of loading the entire catalog. Read only t
 - Execute an approved plan: `executing-plans`; add `subagent-driven-development` when `agent/runSubagent` is enabled.
 - Debug a frontend defect: `systematic-debugging`.
 - Implement frontend UI: `frontend-ui-engineering` plus only the detected framework/library skills.
+- Choose or critique visual direction: `frontend-design`; do not add it to routine implementation that already follows an established design system.
+- Build tokens, themes, or component-library foundations: `design-system-patterns`, whose Tailwind v4 guidance is loaded only for matching projects.
+- Audit an existing interface on explicit request: `web-design-guidelines`.
 - Unit/integration tests: `test-driven-development`, `vitest`, and `javascript-testing-patterns`, according to the installed versions and test environment.
 - Review staged work: `frontend-staged-review-workflow` or `frontend-heavy-staged-review-workflow`.
 - Review a branch contribution: `frontend-branch-review-workflow`.

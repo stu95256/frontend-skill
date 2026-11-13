@@ -5,6 +5,8 @@
 本檔案紀錄網路上推薦、大量使用或值得優先研究的通用 Agent / Claude / Hermes Skills。
 2026-05-28 起，已將本檔推薦的核心通用 workflow skills 下載到 `skills/` staging 目錄；完整下載清單請看 `skills/SKILLS_MANIFEST.md`。
 
+> 2026-11-13 catalog 決策：本檔保留上游調查紀錄，但 `writing-skills` 已整合進 `skill-creator`，不再作為第二個 skill-authoring 入口。
+
 ## 本次有查看的網頁與來源
 
 這次除了重新搜尋，也有回頭查看前一份 `SKILL_SOURCES.md` 中列出的網頁與清單來源：

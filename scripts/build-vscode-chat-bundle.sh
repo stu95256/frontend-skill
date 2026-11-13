@@ -88,3 +88,4 @@ printf 'On the Ubuntu VM:\n'
 printf '  tar -xzf %s\n' "$(basename "$output")"
 printf '  cd frontend-skill-vscode-chat\n'
 printf '  bash scripts/install-vscode-chat.sh\n'
+printf '  # Add --skills all only when the complete specialist catalog is needed.\n'

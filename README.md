@@ -6,7 +6,7 @@ The included custom agents target **VS Code Local with a tool-capable BYOK model
 
 ## Catalog at a glance
 
-- **60** Agent Skills under `skills/`
+- **57** Agent Skills under `skills/`; the default installer profile exposes 28 core skills and keeps 29 specialist skills opt-in
 - **10** custom agents under `agents/`: three user-facing agents and seven hidden subagent workers
 - **2** cross-project instruction files under `instructions/`
 - Upstream source, pinned commit, path, and license tracked in [`skills/SKILLS_MANIFEST.md`](./skills/SKILLS_MANIFEST.md)
@@ -21,7 +21,7 @@ The catalog targets React, TypeScript, Tailwind/shadcn, AG Grid React, Ant Desig
 |---|---|
 | React Router | `react-router` — detects installed mode/version and reads the matching official docs |
 | AG Grid feature work | `ag-dev`; use `ag-update` only for dependency upgrades |
-| shadcn/Tailwind v4 components | `shadcn`; use `tailwind-design-system` for general tokens/utilities |
+| shadcn/Tailwind v4 components | `shadcn`; use `design-system-patterns` for system-level tokens, utilities, and Tailwind v4 foundations |
 | React Hook Form lifecycle | `react-hook-form-zod` — subscription scope, reset and parsed input/output |
 | TanStack Query / React Query state, keys or mutations | `react-state-management` — query identity, invalidation, async mutation flow and cache consistency |
 | Localization automation | `internationalization-i18n` — project-pinned i18next CLI and retained runtime patterns |
@@ -70,14 +70,20 @@ The committed validation result is recorded in [`skills/VALIDATION_REPORT.md`](.
 
 ## Installation
 
-Preview and install the complete personal customization set on Ubuntu:
+Preview and install the token-conscious core customization set on Ubuntu:
 
 ```bash
 bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
 
-The installer merges `skills/`, `agents/`, and `instructions/` into `~/.copilot`, retires excluded specialist entries and the workflow/agent entries removed in the 2026-10-29 migration, and preserves unrelated personal customizations and VS Code/BYOK settings. See the [Ubuntu setup and diagnostics guide](./docs/VS_CODE_CHAT_SETUP.zh-TW.md).
+Install the complete catalog only when the additional specialist skills are needed:
+
+```bash
+bash scripts/install-vscode-chat.sh --skills all
+```
+
+The installer copies the selected skill profile plus all catalog agents and instructions into `~/.copilot`, removes catalog-owned skills outside the selected profile, retires superseded entries, and preserves unrelated personal customizations and VS Code/BYOK settings. See the [Ubuntu setup and diagnostics guide](./docs/VS_CODE_CHAT_SETUP.zh-TW.md).
 
 To move the catalog into a VM as one file, build the portable archive:
 

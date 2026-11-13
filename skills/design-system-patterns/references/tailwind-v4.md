@@ -1,4 +1,4 @@
-# tailwind-design-system — detailed patterns and worked examples
+# Tailwind CSS v4 design-system patterns
 
 ## Patterns
 

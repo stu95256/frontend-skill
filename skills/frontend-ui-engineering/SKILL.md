@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-engineering
-description: Build and modify production frontend interfaces, components, layouts and UI states using the existing design system and project conventions.
+description: Implement or modify production frontend components, layouts, interaction states, and responsive behavior from established requirements and design conventions. Use for UI coding; use frontend-design only when visual direction or critique is requested.
 ---
 
 # Frontend UI Engineering
@@ -11,11 +11,13 @@ Build production-quality user interfaces that are accessible, performant, and vi
 
 ## When to Use
 
-- Building new UI components or pages
-- Modifying existing user-facing interfaces
-- Implementing responsive layouts
-- Adding interactivity or state management
-- Fixing visual or UX issues
+- Building UI components or pages from established requirements
+- Modifying existing user-facing interfaces without redefining their visual direction
+- Implementing responsive layouts and interaction states
+- Adding UI interactivity or local state management
+- Fixing implementation-level visual or UX defects
+
+Use `frontend-design` instead when the task is primarily choosing a visual direction, redesigning a surface, or providing design critique. Add it to an implementation task only when that decision work is explicitly part of the request.
 
 ## Component Architecture
 

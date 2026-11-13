@@ -12,7 +12,9 @@ SKILLS = ROOT / "skills"
 AGENTS = ROOT / "agents"
 INSTRUCTIONS = ROOT / "instructions"
 AGENT_USAGE_GUIDE = ROOT / "docs" / "AGENT_USAGE_GUIDE.zh-TW.md"
-EXPECTED_SKILL_COUNT = 60
+EXPECTED_SKILL_COUNT = 57
+EXPECTED_CORE_SKILL_COUNT = 28
+MAX_CORE_DESCRIPTION_CHARS = 7000
 EXPECTED_AGENT_COUNT = 10
 EXPECTED_INSTRUCTION_COUNT = 2
 
@@ -135,16 +137,16 @@ def skill_directories() -> list[Path]:
     return sorted(path for path in SKILLS.iterdir() if path.is_dir() and (path / "SKILL.md").is_file())
 
 
-def parse_manifest_names(path: Path) -> set[str]:
-    names: set[str] = set()
+def parse_manifest_tiers(path: Path) -> dict[str, str]:
+    tiers: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         if not line.startswith("| ") or "`" not in line:
             continue
         columns = [column.strip() for column in line.strip("|").split("|")]
         if len(columns) < 8 or columns[1] == "Skill":
             continue
-        names.add(columns[1].strip("`"))
-    return names
+        tiers[columns[1].strip("`")] = columns[2]
+    return tiers
 
 
 def validate_relative_links(skill_dir: Path, errors: list[str]) -> None:
@@ -184,6 +186,7 @@ def validate_runtime_terms(root: Path, errors: list[str]) -> None:
 def validate_skills(errors: list[str]) -> set[str]:
     directories = skill_directories()
     names = {path.name for path in directories}
+    descriptions: dict[str, str] = {}
     if len(directories) != EXPECTED_SKILL_COUNT:
         errors.append(f"expected {EXPECTED_SKILL_COUNT} skills, found {len(directories)}")
     missing_workflows = sorted(REQUIRED_WORKFLOW_SKILLS - names)
@@ -208,6 +211,8 @@ def validate_skills(errors: list[str]) -> set[str]:
         description = data.get("description")
         if not isinstance(description, str) or not description.strip() or len(description) > 1024:
             errors.append(f"{path.relative_to(ROOT)}: description must contain 1..1024 characters")
+        else:
+            descriptions[directory.name] = description.strip()
         unexpected = sorted(set(data) - ALLOWED_SKILL_FRONTMATTER)
         if unexpected:
             errors.append(f"{path.relative_to(ROOT)}: unsupported frontmatter keys {unexpected}")
@@ -239,11 +244,28 @@ def validate_skills(errors: list[str]) -> set[str]:
         validate_relative_links(directory, errors)
 
     manifest = SKILLS / "SKILLS_MANIFEST.md"
-    manifest_names = parse_manifest_names(manifest)
+    manifest_tiers = parse_manifest_tiers(manifest)
+    manifest_names = set(manifest_tiers)
     if manifest_names != names:
         errors.append(
             "manifest skill set differs from catalog: "
             f"missing={sorted(names - manifest_names)}, extra={sorted(manifest_names - names)}"
+        )
+    invalid_tiers = sorted(
+        f"{name}={tier}" for name, tier in manifest_tiers.items() if tier not in {"core", "on-demand"}
+    )
+    if invalid_tiers:
+        errors.append(f"manifest has invalid skill tiers: {invalid_tiers}")
+    core_names = {name for name, tier in manifest_tiers.items() if tier == "core"}
+    if len(core_names) != EXPECTED_CORE_SKILL_COUNT:
+        errors.append(
+            f"expected {EXPECTED_CORE_SKILL_COUNT} core skills, found {len(core_names)}"
+        )
+    core_description_chars = sum(len(descriptions.get(name, "")) for name in core_names)
+    if core_description_chars > MAX_CORE_DESCRIPTION_CHARS:
+        errors.append(
+            "core skill descriptions exceed discovery budget: "
+            f"{core_description_chars} > {MAX_CORE_DESCRIPTION_CHARS} characters"
         )
     return names
 

@@ -1,11 +1,13 @@
 ---
 name: design-system-patterns
-description: Build scalable design systems with design tokens, theming infrastructure, and component architecture patterns. Use when creating design tokens, implementing theme switching, building component libraries, or establishing design system foundations.
+description: "Create or evolve design-system foundations: tokens, theming, component-library architecture, and Tailwind CSS v4 system configuration. Use for system-level UI foundations, not routine page or component styling."
 ---
 
 # Design System Patterns
 
 Master design system architecture to create consistent, maintainable, and scalable UI foundations across web and mobile applications.
+
+This is the single design-system entrypoint. Detect the project's styling stack before choosing guidance; Tailwind-specific material applies only to Tailwind CSS v4 projects.
 
 ## When to Use This Skill
 
@@ -16,6 +18,7 @@ Master design system architecture to create consistent, maintainable, and scalab
 - Establishing design-to-code workflows with Figma tokens
 - Creating semantic token hierarchies (primitive, semantic, component)
 - Setting up design system documentation and guidelines
+- Establishing Tailwind CSS v4 tokens, variants, utilities, or migration foundations
 
 ## Core Capabilities
 
@@ -91,9 +94,16 @@ const tokens = {
 };
 ```
 
-## Detailed patterns and worked examples
+## References
 
-Detailed pattern documentation lives in `references/details.md`. Read that file when the navigation tier above is insufficient.
+Read only the reference needed for the current stack and decision:
+
+- `references/details.md` for cross-platform worked examples.
+- `references/design-tokens.md` for token hierarchy and governance.
+- `references/theming-architecture.md` for multi-theme and multi-brand architecture.
+- `references/component-architecture.md` for component-library API patterns.
+- `references/tailwind-v4.md` for Tailwind CSS v4 tokens, variants, and component patterns.
+- `references/tailwind-v4-advanced.md` for Tailwind v3-to-v4 migration, custom utilities, animations, and advanced theming.
 
 ## Best Practices
 

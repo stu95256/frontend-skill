@@ -46,7 +46,7 @@ This contract's scope, read-only rules and finding threshold govern all assigned
 | Auth, permissions, untrusted data/HTML, secrets, storage, analytics | `secpriv-code-review` | Exploit/privacy path; dispatch Frontend Security Reviewer |
 | Surface hierarchy, dashboard density, new layout or explicit design critique | `frontend-design` | Choose Persuade/Operate/Read/Experience; preserve approved tokens, content and identity |
 | Changed UI affordance, copy, responsive or interaction behavior | `web-design-guidelines` | Concrete behavior against applicable project conventions |
-| Tailwind tokens, variants or theme scales | `tailwind-design-system` | Token and utility composition |
+| Tailwind tokens, variants or theme scales | `design-system-patterns` | Load only its Tailwind v4 reference for token and utility composition |
 | Actual shadcn registry/components/config | `shadcn` | Installed version, component API and theme contract |
 | antd components, Form/Table/Modal, tokens | `ant-design` | Installed version and component behavior |
 | Grid row identity, columns, renderers or row models | `ag-dev` | Grid API, types and rendering behavior |

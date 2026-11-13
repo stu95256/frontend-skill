@@ -5,6 +5,8 @@
 本檔案紀錄 React、TypeScript、Tailwind、AG Grid React、Ant Design、react-i18next、react-router-dom、react-hook-form 等前端專案會用到的專用 Agent / Claude / Hermes skills。
 2026-05-28 起，已將本檔推薦的核心前端 skills 下載到 `skills/` staging 目錄；完整下載清單請看 `skills/SKILLS_MANIFEST.md`。
 
+> 2026-11-13 catalog 決策：本檔保留上游調查紀錄，但安裝 catalog 已將 `antd` 併入 `ant-design`，並將 `tailwind-design-system` 的專用內容移入 `design-system-patterns` references；下方原始候選清單不代表目前仍有多個可觸發入口。
+
 ## 本次有回頭查看的網頁與來源
 
 | 來源 | URL | 本次觀察 |

@@ -43,6 +43,8 @@ bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
 
+以上預設安裝 28 個 core Skills。若 VM 確實需要完整 specialist catalog，改用 `bash scripts/install-vscode-chat.sh --skills all`。
+
 若已經 clone 過：
 
 ```bash
@@ -51,7 +53,7 @@ git pull --ff-only
 bash scripts/install-vscode-chat.sh
 ```
 
-安裝器會合併檔案，不會刪除 `~/.copilot` 中其他名稱的個人自訂內容。
+安裝器會同步所選 profile，並保留 `~/.copilot` 中其他名稱的個人自訂內容。
 
 ## 方法 B：複製單一壓縮檔到 VM
 
@@ -87,11 +89,13 @@ bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
 
+壓縮檔內的安裝器同樣預設 core profile；完整安裝使用 `--skills all`。
+
 這些命令完成檔案安裝；新 Profile 仍須設定 BYOK 模型、確認 Local 的發現位置並完成下面的載入檢查。
 
 ## 方法 C：直接複製三個資料夾
 
-如果不使用安裝器，將 Repository 中的 `skills`、`agents`、`instructions` 複製到 VM 後執行：
+如果不使用安裝器，以下做法會安裝完整 catalog，而不是預設 core profile。將 Repository 中的 `skills`、`agents`、`instructions` 複製到 VM 後執行：
 
 ```bash
 mkdir -p ~/.copilot/skills ~/.copilot/agents ~/.copilot/instructions

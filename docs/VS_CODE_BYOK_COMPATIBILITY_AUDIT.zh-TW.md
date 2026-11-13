@@ -15,7 +15,7 @@
 | AG Update 子文件要求 worker 問使用者／寫檔 | [scope](../skills/ag-update/references/determine-scope.md) 由 worker 回候選清單，parent 詢問；[changes](../skills/ag-update/references/determine-changes.md) 回完整建議內容／缺口，parent 驗證並寫入。沒有相容角色時在 parent 執行。 |
 | 合法 VS Code frontmatter 被 quick validator 拒絕 | [validator](../skills/skill-creator/scripts/quick_validate.py) 接受四個 Local 可選欄位並驗證型別／值，明確讀 UTF-8；[packager](../skills/skill-creator/scripts/package_skill.py) 修正直接執行時的 import。`.skill` 匯出仍是 ZIP，不會自動安裝到 VS Code。 |
 | 評估 prompts 被當成已註冊 worker，並假設有完整 transcript | [Skill Creator](../skills/skill-creator/SKILL.md) 與 retained grader／comparator／analyzer 說明相容角色前提；read-only worker 回 JSON 由 parent 儲存；只使用實際收到的 final results／artifacts。缺獨立評估或 transcript 就記錄限制。 |
-| 把完整 Skill 當作 Local 呼叫的 system-prompt 參數 | [writing-skills](../skills/writing-skills/SKILL.md) 改用完整 `prompt`，保留 named role 的實際優先順序並檢查 baseline 汙染。 |
+| 把完整 Skill 當作 Local 呼叫的 system-prompt 參數 | [skill-creator](../skills/skill-creator/SKILL.md) 改用完整 `prompt`，保留 named role 的實際優先順序並檢查 baseline 汙染。原 `writing-skills` 入口已合併，避免相同 skill-authoring 觸發條件重複載入。 |
 | 假設 agent 能刪除／重排既有 chat history | [context-engineering](../skills/context-engineering/SKILL.md) 區分新 packet、durable summary 與 host compaction；75% 是有 usage 資訊時的建議值，不是 VS Code 設定。[官方 context 說明](https://code.visualstudio.com/docs/agents/concepts/context) |
 | Local 安裝範例要求開啟 Agent Host BYOK | [setup](./VS_CODE_CHAT_SETUP.zh-TW.md) 與 [VM guide](./VM_COPY_GUIDE.zh-TW.md) 區分 Local 與原生 Copilot；該開關只處理 Agent Host 的實驗性 BYOK。另說明 provider token limits、utility models 和 Copilot-backed search 的差異。[官方 BYOK](https://code.visualstudio.com/docs/agent-customization/language-models) |
 

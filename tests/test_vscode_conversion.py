@@ -41,7 +41,7 @@ class VSCodeConversionTests(unittest.TestCase):
 
     def test_catalog_validator(self) -> None:
         result = run(sys.executable, "scripts/validate_skill_catalog.py")
-        self.assertIn("60 skills, 10 custom agents, 2 instruction files", result.stdout)
+        self.assertIn("57 skills, 10 custom agents, 2 instruction files", result.stdout)
 
     def test_skill_creator_validates_local_frontmatter_and_packages_from_another_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -85,8 +85,10 @@ class VSCodeConversionTests(unittest.TestCase):
                     self.assertNotIn("Traceback", result.stderr)
 
     @unittest.skipUnless(shutil.which("bash"), "bash is required")
-    def test_installer_copies_exact_runtime_counts(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
+    def test_installer_supports_core_and_full_skill_profiles(self) -> None:
+        # Keep the Bash fixture inside the writable checkout so sandboxed Windows
+        # runs do not fail while Git Bash crosses into the host temp directory.
+        with tempfile.TemporaryDirectory(prefix=".installer-test-", dir=ROOT) as temp:
             target = Path(temp) / ".copilot"
             retired = ("webapp-testing", "playwright-cli", "playwright-best-practices", "browser-testing-with-devtools", "accessibility", "accessibility-compliance", "fixing-motion-performance", "animation-performance", "frontend-debug-workflow", "frontend-task-preflight")
             for name in retired:
@@ -103,11 +105,18 @@ class VSCodeConversionTests(unittest.TestCase):
             custom = target / "skills" / "personal-customization"
             custom.mkdir()
             (custom / "keep.txt").write_text("keep\n", encoding="utf-8")
-            run("bash", (ROOT / "scripts" / "install-vscode-chat.sh").as_posix(), "--target", target.as_posix())
+            installer = (ROOT / "scripts" / "install-vscode-chat.sh").as_posix()
+            run("bash", installer, "--target", target.as_posix())
             skills = sum((path / "SKILL.md").is_file() for path in (target / "skills").iterdir() if path.is_dir())
             agents = len(list((target / "agents").glob("*.agent.md")))
             instructions = len(list((target / "instructions").glob("*.instructions.md")))
-            self.assertEqual((60, 11, 2), (skills, agents, instructions))
+            self.assertEqual((28, 11, 2), (skills, agents, instructions))
+            self.assertTrue((target / "skills" / "frontend-ui-engineering" / "SKILL.md").is_file())
+            self.assertFalse((target / "skills" / "ant-design").exists())
+
+            run("bash", installer, "--target", target.as_posix(), "--skills", "all")
+            skills = sum((path / "SKILL.md").is_file() for path in (target / "skills").iterdir() if path.is_dir())
+            self.assertEqual(57, skills)
             pr_template = Path("skills/azure-devops-create-pr/assets/pr-description.md")
             self.assertEqual(
                 (ROOT / pr_template).read_bytes(),
@@ -116,6 +125,8 @@ class VSCodeConversionTests(unittest.TestCase):
             self.assertTrue((custom / "keep.txt").is_file())
             self.assertEqual("personal agent\n", custom_agent.read_text(encoding="utf-8"))
             for name in retired:
+                self.assertFalse((target / "skills" / name).exists())
+            for name in ("antd", "writing-skills", "tailwind-design-system"):
                 self.assertFalse((target / "skills" / name).exists())
             for name in retired_agents:
                 self.assertFalse((agent_dir / name).exists())

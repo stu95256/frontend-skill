@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Create, evaluate, and improve VS Code Agent Skills with isolated test contexts.
+description: Create, edit, evaluate, or consolidate VS Code Agent Skills, including trigger-boundary testing in isolated contexts. Use for skill authoring and catalog deduplication, not general agent configuration.
 license: Apache-2.0
 ---
 
@@ -36,7 +36,8 @@ The directory name must equal `name`, use lowercase letters, digits, and hyphens
 
 1. Clarify the capability, trigger examples, non-trigger examples, output contract, and constraints.
 2. Search installed skills before creating a duplicate. Extend an existing skill when it owns the same trigger.
-3. Draft the smallest sufficient `SKILL.md`. Move bulky details and deterministic logic to supporting files.
+   Before drafting, record a baseline for the behavior the skill must change. For trigger work, use realistic positive, near-miss, and competing-skill prompts; for procedure work, capture an observable failure or missing decision.
+3. Draft the smallest sufficient `SKILL.md`. Move bulky details and deterministic logic to supporting files. Prefer one entrypoint with routed references over multiple skills that own the same trigger.
 4. Validate frontmatter, links, scripts, and directory naming.
 5. Create 8–12 realistic routing queries:
    - positive prompts that should load the skill;

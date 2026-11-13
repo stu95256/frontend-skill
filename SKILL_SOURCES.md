@@ -8,7 +8,7 @@ Updated: 2026-11-02
 
 | Family | Local skills | Repository | Pinned revision | License |
 |---|---|---|---|---|
-| Superpowers | `brainstorming`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `using-git-worktrees`, `using-vscode-chat`, `verification-before-completion`, `writing-plans`, `writing-skills` | https://github.com/obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | MIT |
+| Superpowers | `brainstorming`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `using-git-worktrees`, `using-vscode-chat`, `verification-before-completion`, `writing-plans`; the consolidated `skill-creator` retains the skill-testing method | https://github.com/obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | MIT |
 | Addy Osmani engineering | `code-review-and-quality`, `context-engineering`, `documentation-and-adrs`, `frontend-ui-engineering`, `incremental-implementation`, `performance-optimization`, `planning-and-task-breakdown`, `security-and-hardening`, `source-driven-development`, `spec-driven-development`, `using-agent-skills` | https://github.com/addyosmani/agent-skills | `aeac41d4d005999432bb7312f7ff06383a91d59d` | MIT |
 | Anthropic official and retained design guidance | `frontend-design`, `skill-creator`, `web-artifacts-builder` | https://github.com/anthropics/skills | `dbd4588f9e1033efb41dad4bef2f7947c8993d44` | per-skill notice |
 | Vercel Labs | `vercel-composition-patterns`, `vercel-react-best-practices`, `vercel-react-view-transitions`, `web-design-guidelines` | https://github.com/vercel-labs/agent-skills | `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62` | MIT |
@@ -19,8 +19,8 @@ Updated: 2026-11-02
 | React Doctor | `react-doctor` | https://github.com/millionco/react-doctor | `84ad0c8d0df7a3ab7d26946367fae3bc39c100d0` | Modified MIT |
 | Sentry skill scanner | `skill-scanner` | https://github.com/getsentry/skills | `d12f250460ffd961f549dbebf7eeb0cf4afd4c2e` | Apache-2.0 |
 | SecondSky retained form/i18n references | `internationalization-i18n`, `react-hook-form-zod` | https://github.com/secondsky/claude-skills | `88378361314f558fb719aec0af9fd898ab36f0b2` | MIT |
-| Wshobson retained frontend skills | `design-system-patterns`, `javascript-testing-patterns`, `react-state-management`, `responsive-design`, `tailwind-design-system`, `typescript-advanced-types` | https://github.com/wshobson/agents | `0874a27b17a22e2b7c2e2bcd725768e0803cad06` | MIT |
-| Ant Design official | `ant-design`, `antd` | https://github.com/ant-design/antd-skill | `e65d2d3da9a2a129885131f5aeffe2c9037f83cb` | MIT |
+| Wshobson retained frontend skills | `design-system-patterns` (including retained Tailwind v4 references), `javascript-testing-patterns`, `react-state-management`, `responsive-design`, `typescript-advanced-types` | https://github.com/wshobson/agents | `0874a27b17a22e2b7c2e2bcd725768e0803cad06` | MIT |
+| Ant Design official | `ant-design` (including the retained offline CLI workflow) | https://github.com/ant-design/antd-skill | `e65d2d3da9a2a129885131f5aeffe2c9037f83cb` | MIT |
 | Softaworks retained frontend skills | `qa-test-planner`, `react-dev`, `react-useeffect` | https://github.com/softaworks/agent-toolkit | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT |
 | Meta SecPriv | `secpriv-code-review` | https://github.com/facebookresearch/secpriv-skill | `70e1269a988cb401ac838164b3db9434ffa9f4ea` | MIT |
 | OpenAPI TypeScript CLI source | tool used by project-curated `openapi-typescript` | https://github.com/openapi-ts/openapi-typescript | `d46a319ae2efab30e135ba9b223a3cffd1a67eab` | MIT |

@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design or refine frontend interfaces with visual direction matched to their task. Use for new pages, redesigns, dashboards, reading surfaces, critique and polish while preserving product content, behavior and the existing design system.
+description: Choose or critique visual direction for a frontend surface when the user asks for a new visual concept, redesign, design critique, or focused polish. Do not load for routine UI implementation that follows an established design system.
 license: Apache-2.0; see LICENSE.impeccable and LICENSE.txt
 metadata:
   primary-source: https://github.com/pbakaus/impeccable
