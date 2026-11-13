@@ -41,7 +41,7 @@ class VSCodeConversionTests(unittest.TestCase):
 
     def test_catalog_validator(self) -> None:
         result = run(sys.executable, "scripts/validate_skill_catalog.py")
-        self.assertIn("57 skills, 10 custom agents, 2 instruction files", result.stdout)
+        self.assertIn("56 skills, 10 custom agents, 2 instruction files", result.stdout)
 
     def test_skill_creator_validates_local_frontmatter_and_packages_from_another_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -116,7 +116,7 @@ class VSCodeConversionTests(unittest.TestCase):
 
             run("bash", installer, "--target", target.as_posix(), "--skills", "all")
             skills = sum((path / "SKILL.md").is_file() for path in (target / "skills").iterdir() if path.is_dir())
-            self.assertEqual(57, skills)
+            self.assertEqual(56, skills)
             pr_template = Path("skills/azure-devops-create-pr/assets/pr-description.md")
             self.assertEqual(
                 (ROOT / pr_template).read_bytes(),

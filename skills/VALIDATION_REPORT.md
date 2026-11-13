@@ -2,6 +2,15 @@
 
 Updated: 2026-11-13
 
+## Heavy staged review retirement — 2026-11-13
+
+The `frontend-heavy-staged-review-workflow` Skill and its dedicated reference/templates were removed. Active routing, coordinator instructions, shared review contracts, catalog metadata and user documentation now expose only staged and branch review modes.
+
+- Catalog validation passed for **56 Skills, 10 agents and two instructions**. The default profile remains at **28 core Skills**; the complete profile now adds 28 specialist Skills.
+- All 26 unit tests passed in Python UTF-8 mode; three Bash-dependent tests were skipped because Bash was unavailable in this environment.
+- The three modified Skill packages passed the bundled `quick_validate.py`; `git diff --check` passed.
+- The retained Tailwind v4 reference under `design-system-patterns` was not changed.
+
 ## Skill catalog consolidation — 2026-11-13
 
 Three overlapping entrypoints were retired: `antd` was consolidated into `ant-design`, `writing-skills` into `skill-creator`, and `tailwind-design-system` into `design-system-patterns` with its Tailwind v4 material retained as on-demand references. The frontend design, implementation, and audit descriptions now state mutually narrower trigger boundaries.
@@ -83,7 +92,7 @@ Installer Bash syntax, editor diagnostics for the changed Python files and usage
 
 ## Review workflow retained
 
-The three review modes retain the [shared contract](frontend-staged-review-workflow/references/review-contract.md): immutable evidence, conditional upgraded Skill routing, independent per-hunk coverage and required aggregation validation. Staged/branch use at least two seats per selected risk scope; heavy defaults to five seats and two validators.
+The staged and branch review modes retain the [shared contract](frontend-staged-review-workflow/references/review-contract.md): immutable evidence, conditional upgraded Skill routing, independent per-hunk coverage and required aggregation validation. Both use at least two seats per selected risk scope and one validator pass.
 
 The shared reviewer retains Implementation's separate single-task contract. The [usage guide](../docs/AGENT_USAGE_GUIDE.zh-TW.md) now documents only the three current user-facing agents.
 

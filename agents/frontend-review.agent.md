@@ -1,6 +1,6 @@
 ---
 name: Frontend Review
-description: Coordinate staged, heavy staged, or branch frontend review with independent workers.
+description: Coordinate staged or branch frontend review with independent workers.
 target: vscode
 disable-model-invocation: true
 tools: [agent, read, search, execute, 'ado/*', 'ado-remote-mcp/*']
@@ -21,14 +21,13 @@ Run as the top-level agent. Do not invoke this coordinator as a subagent of anot
 Select exactly one review mode from the user's request:
 
 1. **Staged review** — follow [frontend-staged-review-workflow](../skills/frontend-staged-review-workflow/SKILL.md). Scope is only `git diff --cached`, with at least two independent reviewer seats per selected skill.
-2. **Heavy staged review** — follow [frontend-heavy-staged-review-workflow](../skills/frontend-heavy-staged-review-workflow/SKILL.md) and its [full workflow](../skills/frontend-heavy-staged-review-workflow/references/FRONTEND_HEAVY_STAGED_REVIEW_WORKFLOW.md). Scope is only `git diff --cached`, with the configured high-redundancy quorum and validator passes.
-3. **Branch review** — follow [frontend-branch-review-workflow](../skills/frontend-branch-review-workflow/SKILL.md) and its [full workflow](../skills/frontend-branch-review-workflow/references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md). Pin source, target, and merge-base SHAs; review only the merge-base-to-source contribution.
+2. **Branch review** — follow [frontend-branch-review-workflow](../skills/frontend-branch-review-workflow/SKILL.md) and its [full workflow](../skills/frontend-branch-review-workflow/references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md). Pin source, target, and merge-base SHAs; review only the merge-base-to-source contribution.
 
 Across all modes:
 
 - Build one complete immutable packet before dispatch and persist its source bytes/provenance and packet/ledger versions in the protocol's append-only evidence store outside the reviewed checkout. Use [the evidence helper](../skills/frontend-staged-review-workflow/scripts/review_evidence.py) for content-addressed capture and verification.
 - Read the shared [runtime and evidence protocol](../skills/frontend-staged-review-workflow/references/runtime-and-evidence.md). Use schema v3 and explicit evidence excerpts/manifests with finite invocation budgets. Prefer compact JSON; optional counts/end markers are diagnostics, not quorum gates.
-- Read the selected workflow's shared review contract. For staged modes, pin HEAD/index blob evidence and recheck identity before the final verdict; for branch mode, keep the three pinned commits.
+- Read the selected workflow's shared review contract. For staged mode, pin HEAD/index blob evidence and recheck identity before the final verdict; for branch mode, keep the three pinned commits.
 - Include the shared candidate evidence gate and its precedence over assigned Skill checklists in every worker packet. Zero findings is valid; confidence and agreement do not prove a defect.
 - Select Agent Skills from diff evidence rather than loading the entire catalog.
 - Use upgraded design, RHF, i18n and TDD criteria only for concrete matching risks. Implementation instructions inside those Skills never authorize writes during review.
@@ -39,7 +38,7 @@ Across all modes:
 - Invoke **Frontend Review Validator** before claiming quorum, scope, and coverage are complete.
 - Supply retained and credibly disputed/dropped candidates with pinned before/after source, callers, contracts and versions. Require per-finding confirmed/rejected/unresolved decisions; publish only findings confirmed by every required validator pass on the corrected draft. Missing decisive evidence or unresolved disagreement means `Incomplete`, not a speculative finding or approval.
 - Count independent completed seats per required file/hunk coverage cell, not just per skill total. Retries replace attempts; consensus passes and validators never fill reviewer quorum.
-- Require one valid aggregation validator pass for staged/branch, two by default for heavy. Missing coverage, snapshot integrity or required validation means `Incomplete`, while retaining confirmed findings.
+- Require one valid aggregation validator pass. Missing coverage, snapshot integrity or required validation means `Incomplete`, while retaining confirmed findings.
 - Each logical validator pass uses bounded coverage, claim and final-manifest batches from [the validator prompt](../skills/frontend-staged-review-workflow/templates/validator-prompt.md). Supply readable immutable raw/normalized references and provenance where audited, with independently inspectable pinned evidence per claim; coverage validators compare accepted content to raw records. Require actual inspected raw/evidence IDs and check them against required artifacts as well as decision IDs before declaring pass completion. Do not echo large input packets into validator output.
 - Preserve each selected mode's exact minimum seats, exclusions, report schema, and incomplete/degraded behavior.
 - Return concise Chinese findings unless the user requests another language.

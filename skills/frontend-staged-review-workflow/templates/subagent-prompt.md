@@ -2,7 +2,7 @@
 
 The coordinator populates this shared prompt for one independent seat. Expand the selected mode's scope text and actual contract/criteria into the prompt; a link to another message is insufficient. Keep raw/attempt bookkeeping in the coordinator ledger. Supply complete frozen content inline or through readable immutable artifacts. Never include another primary reviewer's findings.
 
-For staged mode, populate `MODE_SCOPE_AND_GIT_IDENTITIES` with the captured HEAD/unborn marker, index identity and blob map. The only target is the captured cached diff; removed/pre-change context comes from the pinned base. Additional indexed context uses captured blob IDs with `git cat-file blob <sha>`, never a live cached diff or current worktree. Heavy and branch have their own scope adapters.
+For staged mode, populate `MODE_SCOPE_AND_GIT_IDENTITIES` with the captured HEAD/unborn marker, index identity and blob map. The only target is the captured cached diff; removed/pre-change context comes from the pinned base. Additional indexed context uses captured blob IDs with `git cat-file blob <sha>`, never a live cached diff or current worktree. Branch review has its own scope adapter.
 
 ```text
 You are independent reviewer {REVIEWER_ID}, assigned {REVIEWER_ANGLE}.

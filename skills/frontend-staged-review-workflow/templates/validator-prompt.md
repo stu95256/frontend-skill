@@ -1,6 +1,6 @@
 # Bounded validator batch prompt
 
-Populate one prompt per coverage, claims or final-manifest batch per required logical pass. Include actual applicable contract text and inspectable artifacts. Heavy passes remain independent. The coordinator verifies content hashes before handoff; a read/search-only validator checks supplied bytes and raw-to-normalized fidelity.
+Populate one prompt per coverage, claims or final-manifest batch per required logical pass. Include actual applicable contract text and inspectable artifacts. The coordinator verifies content hashes before handoff; a read/search-only validator checks supplied bytes and raw-to-normalized fidelity.
 
 ```text
 You are Frontend Review Validator. Audit only this batch using supplied frozen

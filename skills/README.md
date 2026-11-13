@@ -29,6 +29,6 @@ bash scripts/install-vscode-chat.sh
 
 ## 2026-11-13 目錄狀態
 
-目前共 57 個 Skills（預設 28 core，另有 29 個 specialist 可用 `--skills all` 安裝）。`antd` 已併入 [ant-design](./ant-design/SKILL.md)，`writing-skills` 已併入 [skill-creator](./skill-creator/SKILL.md)，`tailwind-design-system` 已改為 [design-system-patterns](./design-system-patterns/SKILL.md) 的按需 references。
+目前共 56 個 Skills（預設 28 core，另有 28 個 specialist 可用 `--skills all` 安裝）。`antd` 已併入 [ant-design](./ant-design/SKILL.md)，`writing-skills` 已併入 [skill-creator](./skill-creator/SKILL.md)，`tailwind-design-system` 已改為 [design-system-patterns](./design-system-patterns/SKILL.md) 的按需 references。
 
 TDD、RHF、i18n 與設計指南已採其他主要來源並保留原名稱。專用無障礙與動畫效能套件不納入目錄；來源、移植限制與驗證請看 [更新報告](../docs/SKILL_REPLACEMENT_RESEARCH.zh-TW.md)。

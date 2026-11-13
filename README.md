@@ -6,7 +6,7 @@ The included custom agents target **VS Code Local with a tool-capable BYOK model
 
 ## Catalog at a glance
 
-- **57** Agent Skills under `skills/`; the default installer profile exposes 28 core skills and keeps 29 specialist skills opt-in
+- **56** Agent Skills under `skills/`; the default installer profile exposes 28 core skills and keeps 28 specialist skills opt-in
 - **10** custom agents under `agents/`: three user-facing agents and seven hidden subagent workers
 - **2** cross-project instruction files under `instructions/`
 - Upstream source, pinned commit, path, and license tracked in [`skills/SKILLS_MANIFEST.md`](./skills/SKILLS_MANIFEST.md)
@@ -39,7 +39,7 @@ These workflows combine an Agent Skill for reusable policy with a VS Code custom
 - [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/) — reviews `git diff --cached` only, dispatches at least two real sub-agents per selected skill, and excludes unit-test-only suggestions.
 - [`frontend-branch-review-workflow`](./skills/frontend-branch-review-workflow/) — pins source, target, and merge-base SHAs and reviews only committed merge-base-to-source changes.
 - [`frontend-staged-commit-message`](./skills/frontend-staged-commit-message/) — explains the staged intent and type choice, then returns at least five one-line English subjects ordered from simple to detailed, without staging, editing, committing, or pushing.
-- [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/), [`frontend-heavy-staged-review-workflow`](./skills/frontend-heavy-staged-review-workflow/), and [`frontend-branch-review-workflow`](./skills/frontend-branch-review-workflow/) share the **Frontend Review** coordinator while retaining separate scope and quorum policies.
+- [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/) and [`frontend-branch-review-workflow`](./skills/frontend-branch-review-workflow/) share the **Frontend Review** coordinator while retaining separate Git scopes.
 - Their [shared review contract](./skills/frontend-staged-review-workflow/references/review-contract.md) pins evidence, routes specialists including TanStack Query, permits evidenced Low/nit convention findings and requires exact lockfile-matched dependency source for implementation claims. The [runtime/evidence protocol](./skills/frontend-staged-review-workflow/references/runtime-and-evidence.md) keeps orchestration top-level, preserves exact raw results and frozen evidence in a separate immutable store, applies tiered bounded recovery, adds an optional Azure description worker, and splits validator evidence into bounded batches. Compact JSON is preferred; semantic completeness and evidence establish valid coverage.
 
 [`azure-devops-create-pr`](./skills/azure-devops-create-pr/) is a standalone workflow that uses the connected Azure DevOps MCP without a dedicated coordinator. It creates PRs from committed branch changes, asks which SPECs and work item IDs to include, skips work item correctness checks, and automatically uses its bundled template when the repository template cannot be obtained.
@@ -106,7 +106,6 @@ Repository folders are canonical source only; VS Code does not discover this roo
 - [Ubuntu VM copy-and-install guide](./docs/VM_COPY_GUIDE.zh-TW.md)
 - [Custom Agents 中文使用與輸入格式](./docs/AGENT_USAGE_GUIDE.zh-TW.md)
 - [Branch review workflow](./skills/frontend-branch-review-workflow/references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md)
-- [Heavy staged review workflow](./skills/frontend-heavy-staged-review-workflow/references/FRONTEND_HEAVY_STAGED_REVIEW_WORKFLOW.md)
 
 
 Do not store API keys, access tokens, cookies, passwords, or other credentials in skills, manifests, examples, or validation output.

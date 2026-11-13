@@ -18,7 +18,7 @@ For these installed agents, select Local in a new Chat session and choose the re
 
 ## Actual Local call
 
-Read the exposed tool schema. In the checked upstream implementation, `prompt` and `description` are required; `agentName` and `model` are optional. For strict staged/branch/heavy review, always supply `agentName` for a discovered, allowed worker. `#tool:agent/runSubagent` is a prompt reference: printing this text or a JSON example does not execute a tool.
+Read the exposed tool schema. In the checked upstream implementation, `prompt` and `description` are required; `agentName` and `model` are optional. For strict staged/branch review, always supply `agentName` for a discovered, allowed worker. `#tool:agent/runSubagent` is a prompt reference: printing this text or a JSON example does not execute a tool.
 
 Example arguments, populated before an actual tool invocation:
 
@@ -42,7 +42,7 @@ Local returns the worker's final text as a tool result; the checked implementati
 
 Apply the shared runtime's lossless normalization, then validate semantic identities, criteria, coverage, findings and evidence. A single complete fenced JSON object can be used without redoing the review; never manufacture missing semantic content. A tool error or the fallback text `Agent completed with no output` is a failed attempt, never a zero-finding review. Markdown cannot force JSON, prevent truncation or configure output limits. Missing advisory delivery fields alone are not a failure; actual partial content remains a gap. Supply validators with persisted raw results, separate normalized records/transformations and readable source artifacts, and check their inspected artifact IDs. A summary or hash alone cannot replace raw evidence.
 
-Local normally completes the invocation before returning its result. Do not invent a native wait/resume/session API. If the actual host exposes a deferred operation, use only that host's documented completion mechanism. Further review or repair uses a new call with a complete prompt. Concurrent independent calls may be scheduled within actual tool/model limits; `max_parallel_subagents` in the heavy-mode plan is not a VS Code setting or a guarantee of parallel execution.
+Local normally completes the invocation before returning its result. Do not invent a native wait/resume/session API. If the actual host exposes a deferred operation, use only that host's documented completion mechanism. Further review or repair uses a new call with a complete prompt. Concurrent independent calls may be scheduled within actual tool/model limits.
 
 ## Configuration checks
 

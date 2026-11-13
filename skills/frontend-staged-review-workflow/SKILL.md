@@ -6,7 +6,7 @@ license: MIT
 
 # Frontend Staged Review Workflow
 
-Use for staged frontend review. For heavy redundancy use [heavy staged](../frontend-heavy-staged-review-workflow/SKILL.md); for committed contributions use [branch review](../frontend-branch-review-workflow/SKILL.md). Do not use this workflow to review its own documentation or implement fixes.
+Use for staged frontend review. For committed contributions use [branch review](../frontend-branch-review-workflow/SKILL.md). Do not use this workflow to review its own documentation or implement fixes.
 
 Preferred entrypoint: **Frontend Review**, staged mode, selected as the top-level agent in VS Code Local. Direct invocation in another compatible top-level agent uses installed named workers with complete prompts; in Local explicitly set `agentName` on `#tool:agent/runSubagent`. Do not omit it as an anonymous fallback or delegate this workflow/coordinator to a subagent that would need nested workers. Read the [harness compatibility rules](references/vscode-copilot-compatibility.md); native Copilot requires an adapted configuration and its own `task` schema. If required workers/delegation are unavailable, return `Incomplete`; do not simulate reviewer personas or count coordinator analysis as review.
 

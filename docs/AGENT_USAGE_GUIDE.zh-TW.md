@@ -11,7 +11,7 @@
 | Agent | 適用情境 | 最重要的輸入 |
 |---|---|---|
 | Frontend Implementation | 執行已核准的計畫 | 已核准計畫、驗收條件、允許修改範圍 |
-| Frontend Review | staged、heavy staged 或 branch review | 明確 review mode 與 Git scope |
+| Frontend Review | staged 或 branch review | 明確 review mode 與 Git scope |
 | VS Code Skill Creator | 建立或改善 Agent Skill | Skill 目標、正負觸發例、目的位置 |
 
 `Frontend Implementer`、`Frontend Reviewer` 等 worker 設定為 `user-invocable: false`。不要在 Agent picker 直接尋找或選擇它們；coordinator 會透過 `agent/runSubagent` 呼叫。
@@ -154,16 +154,16 @@ flowchart TD
     I -->|否| K[Incomplete 並保留已確認 findings]
 ```
 
-| 項目 | Staged | Heavy staged | Branch |
-|---|---|---|---|
-| 審查內容 | 固定的 cached diff 與 index blobs | 同 staged | 固定 merge-base → source 的 committed diff |
-| 每個選定 SKILL／風險範圍 | 至少兩個獨立完成的 reviewer | 預設五個；明確設定可調整，最低兩個 | 至少兩個獨立完成的 reviewer |
-| Aggregation validator | 一次有效 pass | 預設兩次有效 pass | 一次有效 pass |
-| 審查中版本改變 | HEAD／index 改變則 Incomplete，另開新回合 | 同 staged | 繼續審查已固定 SHA，明確回報版本 |
+| 項目 | Staged | Branch |
+|---|---|---|
+| 審查內容 | 固定的 cached diff 與 index blobs | 固定 merge-base → source 的 committed diff |
+| 每個選定 SKILL／風險範圍 | 至少兩個獨立完成的 reviewer | 至少兩個獨立完成的 reviewer |
+| Aggregation validator | 一次有效 pass | 一次有效 pass |
+| 審查中版本改變 | HEAD／index 改變則 Incomplete，另開新回合 | 繼續審查已固定 SHA，明確回報版本 |
 
 人數與覆蓋必須同時達標。例如 A 只看表單、B 只看翻譯，不代表兩個檔案都被審查兩次。大型 diff 會分組，每組仍須達到該 mode 的獨立審查門檻。重試取代舊 attempt；看過其他 reviewer 結論的仲裁 pass 不補入獨立人數。
 
-三種 mode 共用逐項證據門檻：SKILL checklist 只產生待查候選，不會因為有 assertion、大檔案、重複分支或缺少測試就直接認定有 bug。每個 finding 都要指出預期契約、可達觸發條件、錯誤結果及本次變更造成的前後差異，並檢查呼叫端、上游驗證、guard 與套件版本是否已排除該情境。Validator 會逐項回報 confirmed／rejected／unresolved；所有必要 pass 都確認的問題才會進入最終報告。缺少關鍵證據或仍有爭議時標示 Incomplete；完整檢查後零 findings 是有效結果。具體可達的條件式 bug 仍保留，靜態證據充分時不要求一定執行測試。參考來源與後續誤報評估案例見[review precision references](../skills/frontend-staged-review-workflow/references/review-precision.md)。
+兩種 mode 共用逐項證據門檻：SKILL checklist 只產生待查候選，不會因為有 assertion、大檔案、重複分支或缺少測試就直接認定有 bug。每個 finding 都要指出預期契約、可達觸發條件、錯誤結果及本次變更造成的前後差異，並檢查呼叫端、上游驗證、guard 與套件版本是否已排除該情境。Validator 會逐項回報 confirmed／rejected／unresolved；所有必要 pass 都確認的問題才會進入最終報告。缺少關鍵證據或仍有爭議時標示 Incomplete；完整檢查後零 findings 是有效結果。具體可達的條件式 bug 仍保留，靜態證據充分時不要求一定執行測試。參考來源與後續誤報評估案例見[review precision references](../skills/frontend-staged-review-workflow/references/review-precision.md)。
 
 具體新增的重複 helper／key 或已建立的 repo 慣例違規，可附上既有實作、語意適用性及引入位置，列為 Low／nit（非阻擋），不必虛構 runtime bug。個人風格偏好仍不列入。涉及第三方套件行為時，必須讀取與固定 lockfile 套件實例、patch、export 條件一致的實作原始碼，不能只靠最新版文件或記憶。
 
@@ -208,30 +208,6 @@ Agent 會固定 HEAD、index manifest 與 blob IDs；需要完整檔案時，讀
 ## Output
 回報審查快照、結論與具體 findings，附檔案與行號。
 不要修改檔案，不要提出只有新增 unit test 的建議；已修改測試中的實際錯誤仍須審查。
-```
-
-### Heavy staged mode
-
-適合風險高、改動大、release 前或需要高冗餘 reviewer quorum 的 staged diff。
-
-```markdown
-請使用 Frontend Review 的 heavy staged mode。
-
-## Scope
-- 只檢查：`git diff --cached`
-
-## Reason for heavy review
-<高風險原因，例如 auth、payment、permission、large refactor>
-
-## Required emphasis
-- <特別需要深查的 component／風險>
-
-## Review budget
-- 使用預設每個風險範圍五個有效 reviewer、兩個 aggregation validator
-- 大型 diff 可分組；每組仍維持門檻
-
-## Output
-維持完整 reviewer quorum 與 validator passes；若無法達成，標示 Incomplete，不要降低標準後宣稱完成。
 ```
 
 ### Branch mode

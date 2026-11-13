@@ -2,10 +2,10 @@
 
 Generated: 2026-11-13
 
-- VS Code Chat personal catalog: **57** skills.
+- VS Code Chat personal catalog: **56** skills.
 - Default core profile: **28** skills; **29** additional skills are available with `--skills all`.
 - Duplicate entrypoints for Ant Design, skill authoring, and Tailwind design systems were consolidated into `ant-design`, `skill-creator`, and `design-system-patterns`.
-- Four project-curated workflow Skills cover three review modes and staged commit messages; review modes share one coordinator.
+- Three project-curated workflow Skills cover two review modes and staged commit messages; review modes share one coordinator.
 - The project-curated Azure DevOps PR workflow runs independently through the connected MCP server and includes a bundled fallback template.
 - Upstream revisions are fixed commits; local revisions record VS Code portability and catalog scope adaptations.
 - Repository updates do not imply changes to every retained Skill directory.
@@ -27,7 +27,6 @@ Generated: 2026-11-13
 | workflow | `executing-plans` | core | adapted from https://github.com/obra/superpowers | `local-2026-10-28; upstream 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | `skills/executing-plans` | MIT | Use when a written implementation plan must be executed and verified in the current workspace. |
 | workflow | `finishing-a-development-branch` | core | https://github.com/obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | `skills/finishing-a-development-branch` | MIT | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work |
 | frontend-branch-review-workflow | `frontend-branch-review-workflow` | on-demand | project-curated | `local-2026-10-29` | `skills/frontend-branch-review-workflow` | MIT | Frozen evidence, upgraded risk-based Skill routing, independent per-hunk coverage and required aggregation validation. |
-| frontend-review-workflow | `frontend-heavy-staged-review-workflow` | on-demand | project-curated | `local-2026-10-29` | `skills/frontend-heavy-staged-review-workflow` | MIT | Frozen evidence, upgraded risk-based Skill routing, independent per-hunk coverage and required aggregation validation. |
 | official | `frontend-design` | on-demand | adapted from https://github.com/pbakaus/impeccable; retained Anthropic design guidance | `local-2026-11-13; upstream 8409a564d1baee90b2dde4f7a8f06288838e3921; retained dbd4588f9e1033efb41dad4bef2f7947c8993d44` | `.github/skills/impeccable; retained skills/frontend-design` | Apache-2.0 | Choose or critique visual direction for explicit concepts, redesigns, critiques, or focused polish; excludes routine implementation. |
 | frontend-commit-message | `frontend-staged-commit-message` | on-demand | project-curated | `local-2026-10-28` | `skills/frontend-staged-commit-message` | MIT | Use when explaining and generating at least five English commit-subject candidates from already staged frontend changes. Reads only `git diff --c… |
 | frontend-review-workflow | `frontend-staged-review-workflow` | on-demand | project-curated | `local-2026-10-29` | `skills/frontend-staged-review-workflow` | MIT | Frozen evidence, upgraded risk-based Skill routing, independent per-hunk coverage and required aggregation validation. |

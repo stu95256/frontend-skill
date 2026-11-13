@@ -12,7 +12,7 @@ SKILLS = ROOT / "skills"
 AGENTS = ROOT / "agents"
 INSTRUCTIONS = ROOT / "instructions"
 AGENT_USAGE_GUIDE = ROOT / "docs" / "AGENT_USAGE_GUIDE.zh-TW.md"
-EXPECTED_SKILL_COUNT = 57
+EXPECTED_SKILL_COUNT = 56
 EXPECTED_CORE_SKILL_COUNT = 28
 MAX_CORE_DESCRIPTION_CHARS = 7000
 EXPECTED_AGENT_COUNT = 10
@@ -20,7 +20,6 @@ EXPECTED_INSTRUCTION_COUNT = 2
 
 REQUIRED_WORKFLOW_SKILLS = {
     "frontend-staged-review-workflow",
-    "frontend-heavy-staged-review-workflow",
     "frontend-branch-review-workflow",
     "frontend-staged-commit-message",
 }

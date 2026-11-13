@@ -80,7 +80,6 @@ python3 -m unittest -v tests/test_vscode_conversion.py
 |---|---|
 | 執行已核准計畫 | Frontend Implementation |
 | Review `git diff --cached` | Frontend Review（staged mode） |
-| 高冗餘 staged review | Frontend Review（heavy staged mode） |
 | Review branch merge-base 到 source 的貢獻 | Frontend Review（branch mode） |
 | 解釋 staged intent 並產生多個單行 commit subjects | `/frontend-staged-commit-message` Agent Skill |
 

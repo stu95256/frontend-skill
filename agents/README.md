@@ -5,7 +5,7 @@ These agent files target **VS Code Local** (`target: vscode`). Native Copilot is
 ## User-facing agents
 
 - `Frontend Implementation`
-- `Frontend Review` — selects staged, heavy staged, or branch review mode
+- `Frontend Review` — selects staged or branch review mode
 - `VS Code Skill Creator`
 
 ## Protected workers
