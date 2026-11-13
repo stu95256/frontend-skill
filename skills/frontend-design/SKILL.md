@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Choose or critique visual direction for a frontend surface when the user asks for a new visual concept, redesign, design critique, or focused polish. Do not load for routine UI implementation that follows an established design system.
+description: Choose or critique frontend visual direction for concepts, redesigns, or polish; not routine implementation within an established design system.
 license: Apache-2.0; see LICENSE.impeccable and LICENSE.txt
 metadata:
   primary-source: https://github.com/pbakaus/impeccable

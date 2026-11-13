@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Build or fix behavior test-first with focused red-green-refactor cycles. Use when the user requests TDD or a behavior change needs a reproducible regression test.
+description: Build or fix behavior with red-green-refactor when TDD is requested or a reproducible regression test is needed.
 license: MIT; see LICENSE
 metadata:
   source: https://github.com/mattpocock/skills

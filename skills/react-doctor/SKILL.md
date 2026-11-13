@@ -1,6 +1,6 @@
 ---
 name: react-doctor
-description: Use when finishing a feature, fixing a bug, before committing React code, or when the user types `/doctor`, asks to scan, triage, or clean up React diagnostics. Covers lint, accessibility, bundle size, architecture. Includes a regression check and a full local-triage workflow using the vendored playbook.
+description: Scan and triage React diagnostics when finishing a feature, fixing a bug, before commit, or when asked for /doctor, lint, accessibility, bundle, architecture, or regression cleanup.
 license: Modified MIT; see LICENSE
 metadata:
   version: "1.2.0"

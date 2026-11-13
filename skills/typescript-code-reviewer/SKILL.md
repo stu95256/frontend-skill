@@ -1,8 +1,6 @@
 ---
 name: typescript-code-reviewer
-description: Use when reviewing TypeScript or TSX code, PR diffs, or AI-generated frontend changes. Provides a TypeScript-focused
-  reviewer workflow for type safety, strict tsconfig, unsafe assertions, async/error handling, React Hooks/props, XSS/security,
-  performance, and evidence-backed regressions.
+description: Review TypeScript/TSX code or diffs for type safety, configuration, assertions, async errors, React, security, performance, and evidence-backed regressions.
 license: MIT
 ---
 

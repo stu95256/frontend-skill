@@ -1,6 +1,6 @@
 ---
 name: ant-design
-description: Implement, debug, migrate, or review Ant Design projects across antd, ProComponents, and Ant Design X. Use for Ant Design component selection, tokens, SSR, accessibility, performance, or offline `@ant-design/cli` lookup.
+description: Implement, debug, migrate, or review Ant Design, ProComponents, or Ant Design X, including components, tokens, SSR, accessibility, performance, and CLI lookup.
 ---
 
 # Ant Design

@@ -1,6 +1,6 @@
 ---
 name: code-review-and-quality
-description: Review a code change or pull request for concrete, evidence-backed regressions across correctness, maintainability, security and performance. Use for requested reviews or pre-merge assessment, including pasted diffs.
+description: Review code changes, PRs, or pasted diffs for evidence-backed correctness, maintainability, security, and performance regressions.
 ---
 
 # Code Review and Quality

@@ -1,6 +1,6 @@
 ---
 name: internationalization-i18n
-description: Set up and maintain localization with i18next, react-i18next and i18next-cli. Use for hardcoded UI strings, extraction, translation validation, namespaces, plurals, locale formatting and RTL; preserve existing alternative i18n libraries.
+description: Localize with i18next, react-i18next, or i18next-cli, including extraction, validation, namespaces, plurals, formatting, and RTL; preserve other i18n libraries.
 license: MIT; see LICENSE and LICENSE.i18next
 metadata:
   primary-source: https://github.com/i18next/i18next-cli

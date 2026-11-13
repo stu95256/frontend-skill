@@ -1,6 +1,6 @@
 ---
 name: context-engineering
-description: Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configure rules files and context for a project.
+description: Configure project context and rules when starting or switching tasks, or when agent output quality degrades.
 ---
 
 # Context Engineering

@@ -1,6 +1,6 @@
 ---
 name: react-router
-description: Build applications with React Router in Framework, Data, Declarative, and unstable RSC modes. Use when configuring routes, route modules, loaders, actions, forms, fetchers, navigation, pending UI, SSR/SPA/pre-rendering, middleware, URL params/search params, or React Router upgrades.
+description: Build or upgrade React Router apps in Framework, Data, Declarative, or RSC modes; use for routes, route modules, loaders, actions, forms, fetchers, navigation, pending UI, SSR, middleware, or URL params.
 license: MIT
 ---
 

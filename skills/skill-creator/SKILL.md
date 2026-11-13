@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Create, edit, evaluate, or consolidate VS Code Agent Skills, including trigger-boundary testing in isolated contexts. Use for skill authoring and catalog deduplication, not general agent configuration.
+description: Create, edit, evaluate, or consolidate VS Code Agent Skills and test trigger boundaries; not general agent configuration.
 license: Apache-2.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-engineering
-description: Implement or modify production frontend components, layouts, interaction states, and responsive behavior from established requirements and design conventions. Use for UI coding; use frontend-design only when visual direction or critique is requested.
+description: Implement or fix production frontend components, pages, layouts, interaction states, responsive behavior, and UI/UX defects from established requirements; use frontend-design for new visual direction or critique.
 ---
 
 # Frontend UI Engineering

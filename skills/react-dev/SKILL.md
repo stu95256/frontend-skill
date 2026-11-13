@@ -1,6 +1,6 @@
 ---
 name: react-dev
-description: This skill should be used when building React components with TypeScript, typing hooks, handling events, or when React TypeScript, React 19, Server Components are mentioned. Covers type-safe patterns for React 18-19 including generic components, proper event typing, and routing integration (TanStack Router, React Router).
+description: Build type-safe React 18-19 components with TypeScript, including hooks, events, generics, Server Components, and router integration.
 license: MIT; see LICENSE
 metadata:
   version: "1.0.0"

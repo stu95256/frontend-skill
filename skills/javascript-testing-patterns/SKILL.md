@@ -1,6 +1,6 @@
 ---
 name: javascript-testing-patterns
-description: Implement comprehensive testing strategies using Jest, Vitest, and Testing Library for unit tests, integration tests with mocking, fixtures, and test-driven development. Use when writing JavaScript/TypeScript tests, setting up test infrastructure, or implementing TDD/BDD workflows.
+description: Write or configure JavaScript/TypeScript tests with Jest, Vitest, Testing Library, mocking, fixtures, or TDD/BDD.
 ---
 
 # JavaScript Testing Patterns

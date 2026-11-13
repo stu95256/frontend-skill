@@ -1,6 +1,6 @@
 ---
 name: qa-test-planner
-description: Generate comprehensive test plans, manual test cases, regression test suites, and bug reports for QA engineers. Includes Figma MCP integration for design validation.
+description: Create QA test plans, manual cases, regression suites, and bug reports, with optional Figma design validation.
 license: MIT; see LICENSE
 metadata:
   trigger: explicit

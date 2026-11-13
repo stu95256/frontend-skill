@@ -1,6 +1,6 @@
 ---
 name: ag-dev
-description: Use BEFORE writing or changing any code that touches AG Grid, AG Charts or AG Studio - including adding or configuring columns, themes, styling, cell rendering, data or any grid/chart feature, and when planning such work. Grounds the code in the APIs that exist in the version in use, instead of recalled ones.
+description: Use before planning or changing AG Grid, AG Charts, or AG Studio, including columns, themes, styling, cell renderers, data, and grid/chart features; verify APIs against the installed version.
 ---
 
 ## Be aware of the AG products in use, and their versions and wrapper framework

@@ -1,6 +1,6 @@
 ---
 name: web-artifacts-builder
-description: Build self-contained interactive HTML artifacts with React, Tailwind CSS, and shadcn/ui. Use for complex previews that need state, routing, or component libraries, not simple single-file HTML.
+description: Build complex self-contained React, Tailwind, and shadcn HTML artifacts needing state, routing, or component libraries; not simple HTML.
 license: Complete terms in LICENSE.txt
 ---
 

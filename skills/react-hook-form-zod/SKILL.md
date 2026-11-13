@@ -1,6 +1,6 @@
 ---
 name: react-hook-form-zod
-description: Build and debug React Hook Form forms with Zod. Use for subscriptions, server values, dirty/reset behavior, controlled and numeric fields, field arrays, multi-step forms, and resolver input/output types.
+description: Build or debug React Hook Form with Zod, including subscriptions, server values, dirty/reset, controlled or numeric fields, arrays, wizards, and resolver types.
 license: MIT and Apache-2.0; see LICENSE and LICENSE.supabase
 metadata:
   primary-source: https://github.com/supabase/supabase

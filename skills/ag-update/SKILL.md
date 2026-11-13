@@ -1,6 +1,6 @@
 ---
 name: ag-update
-description: Update AG Grid, AG Charts and AG Studio dependencies to a newer version
+description: Update AG Grid, AG Charts, or AG Studio dependencies.
 ---
 
 ## Rules

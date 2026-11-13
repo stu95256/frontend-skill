@@ -1,9 +1,6 @@
 ---
 name: skill-scanner
-description: Scan agent skills for security issues. Use when asked to "scan a skill",
-  "audit a skill", "review skill security", "check skill for injection", "validate SKILL.md",
-  or assess whether an agent skill is safe to install. Checks for prompt injection,
-  malicious scripts, excessive permissions, secret exposure, and supply chain risks.
+description: Audit agent skills or SKILL.md files for prompt injection, malicious scripts, excessive permissions, secret exposure, and supply-chain risks before installation.
 
 ---
 

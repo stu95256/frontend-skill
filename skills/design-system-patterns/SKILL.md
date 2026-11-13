@@ -1,6 +1,6 @@
 ---
 name: design-system-patterns
-description: "Create or evolve design-system foundations: tokens, theming, component-library architecture, and Tailwind CSS v4 system configuration. Use for system-level UI foundations, not routine page or component styling."
+description: Create design-system tokens, theming, component architecture, and Tailwind CSS v4 foundations; not routine styling.
 ---
 
 # Design System Patterns

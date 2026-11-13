@@ -1,6 +1,6 @@
 ---
 name: openapi-typescript
-description: Generate and maintain deterministic TypeScript types from OpenAPI 3.x schemas with the openapi-typescript CLI. Use when an API schema changes, generated API types drift, or a project needs reproducible schema-to-TypeScript generation.
+description: Generate deterministic TypeScript types from OpenAPI 3.x when schemas change, generated types drift, or reproducible CLI generation is needed.
 license: MIT; see LICENSE
 metadata:
   catalog-origin: project-curated

@@ -1,11 +1,6 @@
 ---
 name: vercel-composition-patterns
-description:
-  React composition patterns that scale. Use when refactoring components with
-  boolean prop proliferation, building flexible component libraries, or
-  designing reusable APIs. Triggers on tasks involving compound components,
-  render props, context providers, or component architecture. Includes React 19
-  API changes.
+description: Apply scalable React composition patterns to component APIs, compound components, render props, providers, or boolean-prop refactors, including React 19.
 license: MIT
 metadata:
   author: vercel

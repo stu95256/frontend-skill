@@ -1,8 +1,6 @@
 ---
 name: secpriv-code-review
-description: Use when reviewing code, diffs, or PRs for both security weaknesses and privacy violations. Adapts Meta/Facebook
-  Research SecPriv detector-validator methodology with CWE/GDPR mapping, framework-aware suppression rules, high-confidence
-  findings, and JSON output for sub-agent review passes.
+description: Review code, diffs, or PRs for high-confidence security and privacy issues using CWE/GDPR mapping and framework-aware suppression; supports JSON subagent output.
 license: MIT
 ---
 

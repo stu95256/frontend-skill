@@ -1,6 +1,6 @@
 ---
 name: web-design-guidelines
-description: Audit existing UI code against Web Interface Guidelines when the user explicitly requests a UI, UX, accessibility, or design review. Do not load for ordinary UI implementation without a review request.
+description: Audit existing UI against Web Interface Guidelines only for explicit UI, UX, accessibility, or design reviews; not ordinary implementation.
 metadata:
   author: vercel
   version: "1.0.0"
