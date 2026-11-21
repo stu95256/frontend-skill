@@ -6,24 +6,22 @@ license: MIT
 
 # Frontend Branch Review Workflow
 
-Use for frontend pre-merge branch review, without creating a PR, merging or editing the reviewed checkout. Default source is the current branch; default target is `master` unless the user supplies another target. Staged review belongs to [staged mode](../frontend-staged-review-workflow/SKILL.md).
+Review a committed frontend contribution before merge. Source defaults to the current branch; target defaults to `master`. Use [staged mode](../frontend-staged-review-workflow/SKILL.md) for index changes. Do not create a PR, merge or implement fixes.
 
-Preferred entrypoint: **Frontend Review**, branch mode, selected as the top-level agent in VS Code Local. Direct invocation in another compatible top-level agent uses installed named workers with complete prompts; in Local explicitly set `agentName` on `#tool:agent/runSubagent`. Do not omit it as an anonymous fallback or delegate this workflow/coordinator to a subagent that would need nested workers. Read the [harness compatibility rules](../frontend-staged-review-workflow/references/vscode-copilot-compatibility.md); native Copilot requires an adapted configuration and its own `task` schema. If required workers/delegation are unavailable, return `Incomplete`.
+Run **Frontend Review** as the top-level coordinator, or use a compatible top-level host with installed named workers. Required workers unavailable means `Incomplete`.
 
-Read the [branch procedure](references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md) for ref resolution, fetch and pinned evidence. Read the [shared contract](../frontend-staged-review-workflow/references/review-contract.md) for upgraded Skill selection, coverage, worker schemas, aggregation and validator gates.
+## Prepare
 
-Core requirements:
+Read the [shared contract](../frontend-staged-review-workflow/references/review-contract.md), [runtime](../frontend-staged-review-workflow/references/runtime-and-evidence.md) and [branch procedure](references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md) once.
 
-1. Pin `source_sha`, `target_sha` and a unique `merge_base_sha`; use only `git diff --find-renames <merge_base_sha> <source_sha>` as contribution content.
-2. Never replace that definition with a target-to-source endpoint diff. Target-only changes are integration context, not source findings by themselves.
-3. Exclude index, worktree and untracked content. Read full-file/package/config context from pinned commits and persist the actual frozen bytes/provenance in the external append-only evidence store.
-4. Use baseline `code-review-and-quality` plus evidence-backed specialist Skills from the shared matrix. Design, RHF, i18n and TDD criteria stay within the read-only review scope.
-5. Dispatch at least two independent completed seats for each selected Skill's required file/hunk cells. Disjoint file assignments do not satisfy redundant coverage.
-6. Use schema-v3 records tied to the exact snapshot and three SHAs, with accessible immutable evidence. Persist exact returned worker text before parsing. Compact JSON is preferred; lossless presentation normalization may expose explicit complete content without filling missing facts. Counts/end markers are optional diagnostics. Classify failures under the shared tiered recovery table and declared total cap; unresolved required gaps are `Incomplete`.
-7. Complete one logical **Frontend Review Validator** pass using bounded coverage, claim and final-manifest batches with readable `raw_ref` records, any `normalized_ref` plus provenance, and pinned candidate evidence. Require per-finding confirmed/rejected/unresolved decisions against source, target and merge-base context under the shared gate. Unsupported claims are removed; unresolved decisive evidence prevents a fully validated verdict. Follow the shared bounded recovery/correction policy, retaining counters across shards and replacements.
-8. Refs moving later do not change the pinned review. Identify exactly which commits were reviewed.
-9. Apply the shared [runtime/evidence protocol](../frontend-staged-review-workflow/references/runtime-and-evidence.md), including one optional Azure description worker. Verify PR commit identities before claiming a full comparison; unavailable MCP alone is a disclosed skip, not a code-review failure.
+1. Resolve/fetch under the branch procedure and pin `source_sha`, `target_sha` and one `merge_base_sha`. Contribution is exclusively merge-base-to-source; target-only changes are integration context.
+2. Batch independent captures and reuse frozen bytes. Exclude index/worktree/untracked content. Acquire changed files, relevant package/config/caller context and only risk-required dependency source.
+3. Select baseline and evidenced specialists using [Skill routing](../frontend-staged-review-workflow/references/skill-routing.md). Prepare complete [seat packets](templates/subagent-prompt.md), two independent completed seats per required cell and finite invocation budgets.
 
-Use [the reviewer prompt](templates/subagent-prompt.md) and [the Chinese final report](templates/final-report.md). Report confirmed issues and material evidence limits even when incomplete. Keep operational ledgers internal unless requested.
+## Review and finalize
 
-Never checkout, switch, merge, rebase, reset, stage, edit the reviewed checkout, auto-fix, commit, push or run mutating verification commands. Coordinator persistence is limited to the shared protocol's separate evidence store. Do not suggest adding unit tests or coverage; concrete defects in changed tests remain reviewable.
+Submit all ready primary seats together before waiting; refill host-limited capacity on completion. Process returned results once, pipeline closed-group coverage audits, then run independent coverage/claim batches concurrently after deduplication. The final-manifest gate waits for required children and settled auxiliary status. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md) rather than duplicating their rules.
+
+Render [the Chinese report](templates/final-report.md) from the validated manifest. Later ref movement does not invalidate pinned objects; report reviewed SHAs without a final ref refresh.
+
+Never edit the reviewed checkout, stage, commit, push, checkout, merge, rebase, reset or run mutating checks. Coordinator writes are limited to the external evidence store; only the procedure's explicit target fetch may update Git metadata.
