@@ -13,7 +13,7 @@ cd extensions/frontend-review-dispatcher
 npm ci
 npm test
 npm run package
-code --install-extension ../../dist/frontend-review-dispatcher.vsix
+code --install-extension frontend-review-dispatcher.vsix
 ```
 
 On Windows PowerShell use `npm.cmd` if execution policy blocks `npm.ps1`. The VSIX has no runtime npm dependencies. It is installed locally; publishing to the Marketplace is unnecessary. For Remote SSH/WSL install/enable it in the remote workspace Extension host and use paths on that host. The catalog installer still copies skills/agents/instructions separately; it does not modify the selected model or Extension installation without the explicit `--install-review-extension` option. The portable bundle includes Extension source and the VSIX when it has been built.

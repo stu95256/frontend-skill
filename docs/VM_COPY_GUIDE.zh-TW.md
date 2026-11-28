@@ -125,7 +125,7 @@ cp -a /path/to/copied-catalog/instructions/. ~/.copilot/instructions/
 }
 ```
 
-用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；review 另需安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)。檢查 worker 的模型由其 agent 檔案指定，需確認 VM 上可用；驗證模型沿用 Extension 設定或 stage plan 的明確選擇。若傳輸包已附帶 `dist/frontend-review-dispatcher.vsix`，VM 端可直接以 `bash scripts/install-vscode-chat.sh --install-review-extension` 安裝；若未附帶 VSIX，則於 VM 依 Extension 說明建置。其他 coordinator 使用 `agent/runSubagent`；named workers 均需可發現。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
+用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；review 另需安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)。檢查 worker 的模型由其 agent 檔案指定，需確認 VM 上可用；驗證模型沿用 Extension 設定或 stage plan 的明確選擇。若傳輸包已附帶 `extensions/frontend-review-dispatcher/frontend-review-dispatcher.vsix`，VM 端可直接以 `bash scripts/install-vscode-chat.sh --install-review-extension` 安裝；若未附帶 VSIX，則於 VM 依 Extension 說明建置。其他 coordinator 使用 `agent/runSubagent`；named workers 均需可發現。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
 
 Local 的個人 agents／instructions 也可能位於 VS Code Profile storage。複製到 `~/.copilot` 後，必須用 Diagnostics 核對實際來源；未載入時依[安裝與發現位置說明](./VS_CODE_CHAT_SETUP.zh-TW.md)設定 `chat.agentFilesLocations`／`chat.instructionsFilesLocations` 或從 Local 的 Customizations UI 建立。不要重複安裝同名角色。
 

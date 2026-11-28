@@ -30,8 +30,7 @@
     "build": "tsc",
     "test": "npm run build && node --test dist/test/*.test.js",
     "vscode:prepublish": "npm run build",
-    "prepackage": "node -e \"require('node:fs').mkdirSync('../../dist', {recursive: true})\"",
-    "package": "vsce package --no-dependencies --allow-missing-repository --out ../../dist/frontend-review-dispatcher.vsix"
+    "package": "vsce package --no-dependencies --allow-missing-repository --out frontend-review-dispatcher.vsix"
   },
   "contributes": {
     "commands": [

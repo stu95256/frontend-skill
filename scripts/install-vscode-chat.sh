@@ -96,7 +96,7 @@ printf 'Skill profile: %s (%d of %d skills)\n' "$skill_profile" "${#selected_ski
 printf '%s -> %s\n' "${repo_root}/skills" "${target}/skills"
 printf '%s -> %s\n' "${repo_root}/agents" "${target}/agents"
 printf '%s -> %s\n' "${repo_root}/instructions" "${target}/instructions"
-review_vsix="${repo_root}/dist/frontend-review-dispatcher.vsix"
+review_vsix="${repo_root}/extensions/frontend-review-dispatcher/frontend-review-dispatcher.vsix"
 if [[ "$install_review_extension" == true ]]; then
   printf 'Review Extension: %s (code --install-extension)\n' "$review_vsix"
   [[ -f "$review_vsix" ]] || { printf 'Build the review VSIX first; see extensions/frontend-review-dispatcher/README.md\n' >&2; exit 1; }

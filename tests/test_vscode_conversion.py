@@ -151,7 +151,7 @@ class VSCodeConversionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix=".installer-test-", dir=ROOT) as temp:
             fixture = Path(temp)
             source = fixture / "source"
-            for directory in ("scripts", "skills/demo", "agents", "instructions", "dist", "bin"):
+            for directory in ("scripts", "skills/demo", "agents", "instructions", "extensions/frontend-review-dispatcher", "bin"):
                 (source / directory).mkdir(parents=True)
             shutil.copy2(ROOT / "scripts/install-vscode-chat.sh", source / "scripts/install-vscode-chat.sh")
             (source / "skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: fixture\n---\nDemo\n", encoding="utf-8")
@@ -176,14 +176,14 @@ class VSCodeConversionTests(unittest.TestCase):
             missing = install("--install-review-extension")
             self.assertEqual(1, missing.returncode)
             self.assertIn("Build the review VSIX first", missing.stderr)
-            (source / "dist/frontend-review-dispatcher.vsix").write_bytes(b"vsix fixture")
+            (source / "extensions/frontend-review-dispatcher/frontend-review-dispatcher.vsix").write_bytes(b"vsix fixture")
             self.assertEqual(0, install("--install-review-extension", "--dry-run").returncode)
             self.assertFalse(log.exists())
             installed = install("--install-review-extension")
             self.assertEqual(0, installed.returncode, installed.stdout + installed.stderr)
             args = log.read_text(encoding="utf-8").splitlines()
             self.assertEqual("--install-extension", args[0])
-            self.assertTrue(args[1].endswith("/dist/frontend-review-dispatcher.vsix"))
+            self.assertTrue(args[1].endswith("/extensions/frontend-review-dispatcher/frontend-review-dispatcher.vsix"))
 
     def test_skill_creator_resumable_loop_and_holdout_blinding(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
