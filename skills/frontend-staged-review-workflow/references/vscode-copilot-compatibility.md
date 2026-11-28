@@ -2,21 +2,23 @@
 
 Checked against official documentation and upstream implementation on 2026-11-02. This catalog's custom agents use `target: vscode`: their authored configuration targets **VS Code Local**. The selected session harness still determines execution; this frontmatter does not switch a Copilot session to Local. Do not infer the harness from a model/provider name or from the fact that the editor is VS Code.
 
-BYOK selects a model provider, independently of the harness. These Local workflows support BYOK models with tool calling; workers continue with that model unless another is specified. Add/select it through Manage Language Models. `chat.agentHost.byokModels.enabled` instead enables experimental BYOK support in native Copilot Agent Host; it is not a Local prerequisite and does not adapt these agents. Provider context/output limits and built-in utility model selection remain VS Code/Profile concerns; workflow token targets are not provider configuration. See [setup](../../../docs/VS_CODE_CHAT_SETUP.zh-TW.md).
+BYOK selects a model provider, independently of the harness. These Local workflows support BYOK models with tool calling. The review Extension omits the tool model argument for inspection workers so VS Code resolves their agent-file preferences; no model name belongs in the review skill. Validators retain explicit `Model Name (vendor)` selection in their stage plan or setting. The public API exposes neither the Chat picker selection nor the resolved worker model. Verify installed reviewer preferences resolve: the host may fall back when no listed model is available. Other direct-delegation coordinators retain their existing model behavior. `chat.agentHost.byokModels.enabled` instead enables experimental BYOK support in native Copilot Agent Host; it is not a Local prerequisite and does not adapt these agents. Provider context/output limits and built-in utility model selection remain VS Code/Profile concerns. See [setup](../../../docs/VS_CODE_CHAT_SETUP.zh-TW.md).
 
 ## Harness boundary
 
 | Concern | VS Code Local, this catalog's configured target | Native Copilot harness |
 |---|---|---|
-| Delegation | `agent/runSubagent` | Native `task`; inspect the exposed schema |
+| Delegation | Review: Extension stage tool invokes `runSubagent`; other coordinators: `agent/runSubagent` | Native `task`; inspect the exposed schema |
 | Named worker selection | `agentName`, exact case-sensitive custom-agent name | Native agent selection; do not copy Local argument names |
-| Coordinator roster | `agents` allowlist plus the `agent` tool set | Local `agents` frontmatter is unsupported; requires an adapted policy/configuration |
+| Coordinator roster | `agents` allowlist; review uses the Extension tools, other coordinators use `agent` | Local `agents` frontmatter is unsupported; requires an adapted policy/configuration |
 | Worker no-delegation rule | `agents: []`, no agent tool, and explicit instructions | Verify native controls; do not assume the Local field is enforced |
 | Repeated work | Fresh self-contained invocations; no follow-up to the same Local invocation | Native capabilities may differ; this review still uses fresh independent assignments |
 
 For these installed agents, select Local in a new Chat session and choose the requested coordinator at the top level: Frontend Review, Frontend Implementation, or VS Code Skill Creator. A user asking for native Copilot support needs both agent configuration and tool-call adaptation; changing `target` or renaming `runSubagent` alone is insufficient. Keep the current Local configuration until an adapted version has been verified in the destination harness.
 
 ## Actual Local call
+
+For strict staged/branch review, the following is the Extension's backend call, not a main-agent dispatch instruction. The main agent uses the [batch protocol](batch-dispatch.md) and reads file-backed stage results. Missing Extension/compatible Local tools means `Incomplete`, with no manual mass-dispatch fallback. Other coordinators may continue using direct Local invocation.
 
 Read the exposed tool schema. In the checked upstream implementation, `prompt` and `description` are required; `agentName` and `model` are optional. For strict staged/branch review, always supply `agentName` for a discovered, allowed worker. `#tool:agent/runSubagent` is a prompt reference: printing this text or a JSON example does not execute a tool.
 
@@ -30,7 +32,7 @@ Example arguments, populated before an actual tool invocation:
 }
 ```
 
-Use `Frontend Security Reviewer` or `Frontend Review Validator` for those roles. Reviewer IDs, evidence manifests, snapshot/scope IDs, criteria and requested result schema belong **inside `prompt`**, not additional tool arguments. The worker name is not a reviewer/seat ID. Omit `model` unless explicitly selecting a supported model; do not invent a model ID.
+Use `Frontend Security Reviewer` or `Frontend Review Validator` for those roles. Reviewer IDs, evidence manifests, snapshot/scope IDs, criteria and requested result schema belong **inside `prompt`**, not additional backend tool arguments. The worker name is not a reviewer/seat ID. An explicit tool `model` takes precedence over agent frontmatter. The review Extension therefore omits it for inspection workers and retains explicit selection only for validators; never invent a model.
 
 Omitting `agentName` uses the current agent's configuration. It does not select a neutral general-purpose reviewer. In particular, do not omit it to bypass a missing/disallowed worker or copy Frontend Review into an alleged independent reviewer. Missing required named workers means `Incomplete` for strict staged/branch review. A generic single-task review may use an inherited-role invocation only when the parent instructions/tools are compatible, with that limitation disclosed; it cannot fill strict review quorum.
 
@@ -46,7 +48,7 @@ Local normally completes the invocation before returning its result. Do not inve
 
 ## Configuration checks
 
-- Coordinator: `tools` contains `agent`, `agents` names resolve to installed/enabled workers, and `disable-model-invocation: true` discourages accidental coordinator nesting. Another coordinator's explicit allowlist can override that guard, so keep the runtime top-level check.
+- Coordinator: review `tools` contains the Extension's `environment`/`runStage` tools and omits `agent`; other coordinators retain `agent`. The review roster is retained for backend Local allowlist enforcement and mirrored by the Extension's three-worker allowlist. Names resolve to installed/enabled workers, and `disable-model-invocation: true` discourages accidental coordinator nesting. Keep the runtime top-level check.
 - Workers: `user-invocable: false` hides them from the picker without disabling normal delegation. `agents: []` and no agent tool prevent recursive work in Local. A custom worker's tool list can override the parent's selected list; do not assume an anonymous invocation has the same restrictions.
 - Skills: these review Skills load inline by default. Do not add `context: fork` to a coordinator Skill: that would place its delegation workflow in a subagent and conflict with the single-level plan. Reading a Skill supplies criteria, not a new agent/tool registration.
 - MCP: `<server name>/*` is valid only for actually configured and enabled tools. It does not connect/authenticate a server. Prompt-file tool lists can override custom-agent lists in Local; inspect effective tools if Azure or delegation is unexpectedly absent.

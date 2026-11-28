@@ -66,7 +66,11 @@ ALLOWED_AGENT_FRONTMATTER = {
     "hooks",
 }
 
-ALLOWED_AGENT_TOOLS = {"agent", "read", "search", "edit", "execute", "web", "ado/*", "ado-remote-mcp/*"}
+REVIEW_DISPATCH_TOOLS = {
+    "frontend-skill.frontend-review-dispatcher/environment",
+    "frontend-skill.frontend-review-dispatcher/runStage",
+}
+ALLOWED_AGENT_TOOLS = {"agent", "read", "search", "edit", "execute", "web", "ado/*", "ado-remote-mcp/*"} | REVIEW_DISPATCH_TOOLS
 
 FORBIDDEN_RUNTIME_PATTERNS = {
     "removed workflow or agent reference": re.compile(
@@ -322,13 +326,19 @@ def validate_agents(errors: list[str]) -> set[str]:
         unresolved = sorted(set(allowed_agents) - names)
         if unresolved:
             errors.append(f"{path.relative_to(ROOT)}: unresolved agents {unresolved}")
-        if allowed_agents and "agent" not in tools:
-            errors.append(f"{path.relative_to(ROOT)}: agents allowlist requires the agent tool")
+        extension_review = name == "Frontend Review" and REVIEW_DISPATCH_TOOLS <= set(tools)
+        if allowed_agents and "agent" not in tools and not extension_review:
+            errors.append(f"{path.relative_to(ROOT)}: agents allowlist requires the agent tool or review Extension bridge")
         if allowed_agents:
             if data.get("disable-model-invocation") is not True:
                 errors.append(f"{path.relative_to(ROOT)}: catalog coordinator must guard top-level invocation")
             agent_text = path.read_text(encoding="utf-8-sig")
-            if "#tool:agent/runSubagent" not in agent_text:
+            if name == "Frontend Review":
+                if not extension_review or "agent" in tools:
+                    errors.append(f"{path.relative_to(ROOT)}: review must dispatch only through the Extension tools")
+                if "#tool:frontend-skill.frontend-review-dispatcher/runStage" not in agent_text:
+                    errors.append(f"{path.relative_to(ROOT)}: review coordinator must reference the Extension stage tool")
+            elif "#tool:agent/runSubagent" not in agent_text:
                 errors.append(
                     f"{path.relative_to(ROOT)}: coordinator must reference #tool:agent/runSubagent"
                 )
@@ -339,8 +349,8 @@ def validate_agents(errors: list[str]) -> set[str]:
                 errors.append(f"{path.relative_to(ROOT)}: worker must be hidden from the agent picker")
             if data.get("disable-model-invocation") is True:
                 errors.append(f"{path.relative_to(ROOT)}: worker must remain available for model subagent invocation")
-            if "agent" in tools:
-                errors.append(f"{path.relative_to(ROOT)}: worker must not have the agent tool")
+            if "agent" in tools or REVIEW_DISPATCH_TOOLS & set(tools):
+                errors.append(f"{path.relative_to(ROOT)}: worker must not have delegation tools")
             if allowed_agents:
                 errors.append(f"{path.relative_to(ROOT)}: worker must not invoke nested subagents")
         for handoff in data.get("handoffs", []) or []:

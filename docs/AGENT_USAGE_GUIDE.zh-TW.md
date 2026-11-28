@@ -138,14 +138,14 @@ docs/tasks/TASK-123.md
 
 ### 這次 SKILL 升級後的流程
 
-三種 mode 共用[審查契約](../skills/frontend-staged-review-workflow/references/review-contract.md)，各自保留 Git 範圍與 reviewer 數量。Agent 會自行讀取契約，使用者不需要額外附加。
+兩種 mode 共用[審查契約](../skills/frontend-staged-review-workflow/references/review-contract.md)，各自保留 Git 範圍與 reviewer 數量。Agent 會自行讀取契約，使用者不需要額外附加。先安裝 [Frontend Review Dispatcher Extension](../extensions/frontend-review-dispatcher/README.md)。檢查模型只需設定在 [Frontend Reviewer](../agents/frontend-reviewer.agent.md) 與 [Frontend Security Reviewer](../agents/frontend-security-reviewer.agent.md) 的 `model` 欄位；Extension 不傳入模型覆寫，交由 VS Code 套用具名 agent 設定，skill 不重複指定。驗證階段沿用原本的 stage plan／Extension 模型設定。Main agent 每個階段只呼叫一次批次工具，由 Extension 程式直接派出具名 worker；不再由 main agent 大量逐個派工。
 
 ```mermaid
 flowchart TD
     A[指定 mode 與 Git 範圍] --> B[固定快照與相依設定]
     B --> C[依變更證據選 SKILL 與風險]
     C --> D[建立每個檔案及 hunk 的覆蓋表]
-    D --> E[獨立 reviewer 分批審查]
+    D --> E[Extension 一次啟動所有就緒 reviewer]
     E --> F[核對 schema、快照與實際覆蓋]
     F --> G[合併 finding 並判定影響]
     G --> H[Validator 檢查覆蓋及結論]
@@ -167,7 +167,9 @@ flowchart TD
 
 具體新增的重複 helper／key 或已建立的 repo 慣例違規，可附上既有實作、語意適用性及引入位置，列為 Low／nit（非阻擋），不必虛構 runtime bug。個人風格偏好仍不列入。涉及第三方套件行為時，必須讀取與固定 lockfile 套件實例、patch、export 條件一致的實作原始碼，不能只靠最新版文件或記憶。
 
-呼叫失敗、timeout、截斷、格式或可修復的上下文缺口，會在補齊證據／縮小傳輸後自動重試一次；各種失敗共用同一個 retry 額度，重試不增加 reviewer 人數。固定缺少權限或工具時不原樣重試。Validator 的一次 logical pass 會拆成覆蓋、少量 findings 的證據核對、最終 manifest 三類批次；每批附實際摘錄、完整性標記與精簡回覆，全部完成才算該 pass 有效。詳細規則見[執行與證據傳輸契約](../skills/frontend-staged-review-workflow/references/runtime-and-evidence.md)。
+預設一次派出該階段所有就緒任務，可另設併發上限。呼叫失敗、隨機中斷、空結果或無法解析的回覆，由 Extension 等待 60 秒後重試，每個任務總共最多 5 次（包含第一次）。每次執行上限預設 15 分鐘，可調整；超時先取消並等待呼叫結束，未確認結束時中斷階段，不重複派工。成功任務不重跑，重試不增加 reviewer 人數。缺證或 validator 語意否決則在階段結束後交由 main agent 補正，不盲目原樣重試。
+
+每次嘗試的完整輸出／錯誤會立即分檔寫入 repository 外的 evidence store。全階段任務回傳或達失敗上限後，工具只回傳 manifest 位置、雜湊與階段狀態；main agent 先讀索引，再分批讀取所有任務結果，包含失敗項目。主要審查、coverage／claims 驗證、最終 manifest 各有階段邊界；不把大量輸出合併傳回 Chat。必要席次或驗證缺失仍為 `Incomplete`，保留已確認 findings。詳細規則見[批次派工協定](../skills/frontend-staged-review-workflow/references/batch-dispatch.md)與[執行與證據傳輸契約](../skills/frontend-staged-review-workflow/references/runtime-and-evidence.md)。
 
 另有一個可容許失敗的 Azure description worker：由 coordinator 透過已啟用的 Azure DevOps MCP 唯讀擷取可辨識的 PR、相關 work item description，再交給 worker 與固定程式碼比對。可在請求中提供 PR／work item 連結或 ID；不需為此開啟 MCP。MCP 未啟用、找不到唯一 PR 或重試後仍失敗時揭露跳過，不會因此讓已完成的 code review 變成 Incomplete。Staged 與遠端 PR 提交不同時只做部分比對，description 觀察與 code findings 分開呈現。自訂 MCP server 名稱需在 coordinator 的工具選擇啟用實際 namespace。
 

@@ -125,7 +125,7 @@ cp -a /path/to/copied-catalog/instructions/. ~/.copilot/instructions/
 }
 ```
 
-用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；coordinator 需要 `agent/runSubagent` 與可發現的 named workers。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
+用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；review 另需安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)。檢查 worker 的模型由其 agent 檔案指定，需確認 VM 上可用；驗證模型沿用 Extension 設定或 stage plan 的明確選擇。先在來源機器執行 Extension 的 `npm run package`，可讓 bundle 帶入 VSIX；VM 端以 `bash scripts/install-vscode-chat.sh --install-review-extension` 安裝，或在來源未附 VSIX 時於 VM 依 Extension 說明建置。其他 coordinator 使用 `agent/runSubagent`；named workers 均需可發現。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
 
 Local 的個人 agents／instructions 也可能位於 VS Code Profile storage。複製到 `~/.copilot` 後，必須用 Diagnostics 核對實際來源；未載入時依[安裝與發現位置說明](./VS_CODE_CHAT_SETUP.zh-TW.md)設定 `chat.agentFilesLocations`／`chat.instructionsFilesLocations` 或從 Local 的 Customizations UI 建立。不要重複安裝同名角色。
 
@@ -134,9 +134,9 @@ Local 的個人 agents／instructions 也可能位於 VS Code Profile storage。
 1. 完全關閉並重新開啟 VS Code，或執行 **Developer: Reload Window**。
 2. 建立 Local session，選 BYOK 模型，再執行 **Chat: Open Customizations**。
 3. 確認看到 Skills、Agents、Instructions。
-4. 在 Chat 的 Tools 選單確認 `agent/runSubagent` 已啟用。
+4. Review 使用 Extension 的 `environment`／`runStage` 工具；其他 coordinator 確認 `agent/runSubagent` 已啟用。Remote SSH 模式需將 Extension 安裝至擁有 workspace 的遠端 host。
 5. 開啟 Chat **Diagnostics**，確認沒有 invalid frontmatter、missing resource 或 duplicate name。
-6. 在測試 Repository 暫存小型 diff，選擇 **Frontend Review** 的 staged mode，確認獨立 reviewer 呼叫。
+6. 先依 [Extension 的實際派工驗證流程](../extensions/frontend-review-dispatcher/README.md#live-smoke-check) 執行兩個測試 worker，確認具名角色、模型與 manifest／原始結果；再在測試 Repository 暫存小型 diff，選擇 **Frontend Review** 的 staged mode，確認完整流程。單元測試通過不等於已驗證 VM 的 Local／BYOK 派工。
 
 檔案數量快速檢查：
 
@@ -179,5 +179,13 @@ VS Code Chat catalog validation passed: 60 skills, 10 custom agents, 2 instructi
 ```bash
 bash scripts/install-vscode-chat.sh
 ```
+
+使用 review 時，也要安裝更新 bundle 所附的 VSIX：
+
+```bash
+bash scripts/install-vscode-chat.sh --install-review-extension
+```
+
+本次 dispatcher 修正版本為 0.1.2；只複製 skills／agents 不會更新 Extension。此版本會核對具名 worker、結果種類、預期身分、prompt 與明確模型選擇，避免補正階段誤用另一個 worker 的舊結果。舊紀錄仍保留並計入原本的五次上限；缺少完整工作身分的舊結果不會直接重用。更新後重新載入視窗，並重跑上述實際派工驗證。
 
 這是 merge install，只清理安裝器明列的退役項目，其他舊檔不會自動移除。若曾安裝更早的版本，先備份 `~/.copilot`，再手動刪除已確認淘汰的 customization；不要清空整個目錄，以免刪除其他個人資產。

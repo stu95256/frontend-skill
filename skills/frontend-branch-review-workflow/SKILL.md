@@ -8,7 +8,7 @@ license: MIT
 
 Review a committed frontend contribution before merge. Source defaults to the current branch; target defaults to `master`. Use [staged mode](../frontend-staged-review-workflow/SKILL.md) for index changes. Do not create a PR, merge or implement fixes.
 
-Run **Frontend Review** as the top-level coordinator, or use a compatible top-level host with installed named workers. Required workers unavailable means `Incomplete`.
+Run **Frontend Review** as the top-level coordinator, or use a compatible top-level host with installed named workers and Frontend Review Dispatcher Extension. Missing required dispatch/worker capability means `Incomplete`.
 
 ## Prepare
 
@@ -20,7 +20,7 @@ Read the [shared contract](../frontend-staged-review-workflow/references/review-
 
 ## Review and finalize
 
-Submit all ready primary seats together before waiting; refill host-limited capacity on completion. Process returned results once, pipeline closed-group coverage audits, then run independent coverage/claim batches concurrently after deduplication. The final-manifest gate waits for required children and settled auxiliary status. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md) rather than duplicating their rules.
+Submit one frozen plan per stage to the [Extension batch tool](../frontend-staged-review-workflow/references/batch-dispatch.md); the main agent never launches individual workers or retries. Default submission launches all ready jobs, with 60-second waits between failed attempts, five total attempts per job and a configurable 15-minute timeout per attempt. Results are persisted outside the checkout; only the final stage-manifest reference returns after every job settles. Read its per-job results in bounded chunks, aggregate/deduplicate primary findings, submit coverage/claim validation together, then the final-manifest stage. That gate waits for all required children and settled auxiliary status. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md).
 
 Render [the Chinese report](templates/final-report.md) from the validated manifest. Later ref movement does not invalidate pinned objects; report reviewed SHAs without a final ref refresh.
 

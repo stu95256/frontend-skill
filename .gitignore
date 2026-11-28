@@ -4,4 +4,7 @@ __pycache__/
 .test-sdd/
 .test-skill-creator/
 dist/
+node_modules/
+.venv/
+*.vsix
 /base64-transfer/frontend-skill.7z

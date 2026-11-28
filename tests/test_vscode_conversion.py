@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -144,6 +145,45 @@ class VSCodeConversionTests(unittest.TestCase):
         ):
             self.assertIn(required, text)
         self.assertNotIn("Output exactly one English line", text)
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_review_extension_install_is_explicit_and_uses_the_packaged_vsix(self) -> None:
+        with tempfile.TemporaryDirectory(prefix=".installer-test-", dir=ROOT) as temp:
+            fixture = Path(temp)
+            source = fixture / "source"
+            for directory in ("scripts", "skills/demo", "agents", "instructions", "dist", "bin"):
+                (source / directory).mkdir(parents=True)
+            shutil.copy2(ROOT / "scripts/install-vscode-chat.sh", source / "scripts/install-vscode-chat.sh")
+            (source / "skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: fixture\n---\nDemo\n", encoding="utf-8")
+            (source / "skills/SKILLS_MANIFEST.md").write_text("| Local | demo | core | fixture |\n", encoding="utf-8")
+            log = fixture / "code-arguments.txt"
+            code = source / "bin/code"
+            code.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" >> "$DISPATCH_INSTALL_LOG"\n', encoding="utf-8")
+            code.chmod(0o755)
+            env = dict(os.environ, DISPATCH_INSTALL_LOG=log.as_posix())
+            env["PATH"] = str(source / "bin") + os.pathsep + env.get("PATH", "")
+            target = fixture / "target"
+            installer = source / "scripts/install-vscode-chat.sh"
+
+            def install(*options: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    ["bash", installer.as_posix(), "--target", target.as_posix(), *options],
+                    text=True, encoding="utf-8", capture_output=True, env=env,
+                )
+
+            self.assertEqual(0, install().returncode)
+            self.assertFalse(log.exists())
+            missing = install("--install-review-extension")
+            self.assertEqual(1, missing.returncode)
+            self.assertIn("Build the review VSIX first", missing.stderr)
+            (source / "dist/frontend-review-dispatcher.vsix").write_bytes(b"vsix fixture")
+            self.assertEqual(0, install("--install-review-extension", "--dry-run").returncode)
+            self.assertFalse(log.exists())
+            installed = install("--install-review-extension")
+            self.assertEqual(0, installed.returncode, installed.stdout + installed.stderr)
+            args = log.read_text(encoding="utf-8").splitlines()
+            self.assertEqual("--install-extension", args[0])
+            self.assertTrue(args[1].endswith("/dist/frontend-review-dispatcher.vsix"))
 
     def test_skill_creator_resumable_loop_and_holdout_blinding(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

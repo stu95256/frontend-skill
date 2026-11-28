@@ -1,0 +1,106 @@
+{
+  "name": "frontend-review-dispatcher",
+  "displayName": "Frontend Review Dispatcher",
+  "description": "Run a complete frontend review stage through named Local subagents, with retries and file-backed results.",
+  "version": "0.1.2",
+  "publisher": "frontend-skill",
+  "repository": { "type": "git", "url": "https://github.com/stu95256/frontend-skill.git", "directory": "extensions/frontend-review-dispatcher" },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguageModelTool:frontendReview_runStage",
+    "onLanguageModelTool:frontendReview_environment"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "vscode:prepublish": "npm run build",
+    "prepackage": "node -e \"require('node:fs').mkdirSync('../../dist', {recursive: true})\"",
+    "package": "vsce package --no-dependencies --allow-missing-repository --out ../../dist/frontend-review-dispatcher.vsix"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "frontendReviewDispatcher.diagnostics",
+        "title": "Frontend Review: Show Dispatcher Diagnostics"
+      }
+    ],
+    "configuration": {
+      "title": "Frontend Review Dispatcher",
+      "properties": {
+        "frontendReviewDispatcher.maxConcurrency": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "description": "0 launches all ready jobs. A positive value caps active attempts across stages in this extension host."
+        },
+        "frontendReviewDispatcher.attemptTimeoutMinutes": {
+          "type": "number",
+          "default": 15,
+          "exclusiveMinimum": 0,
+          "description": "Timeout for each attempt, excluding queue and retry delay."
+        },
+        "frontendReviewDispatcher.model": {
+          "type": "string",
+          "default": "",
+          "description": "Explicit validator model in the form Model Name (vendor). A stage plan can override it. Inspection reviewers always use their agent-file model configuration; this setting does not override them."
+        }
+      }
+    },
+    "languageModelTools": [
+      {
+        "name": "frontendReview_runStage",
+        "toolReferenceName": "runStage",
+        "displayName": "Run Frontend Review Stage",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Execute a complete frozen staged/branch review stage from an external JSON plan. The extension launches named subagents directly, retries execution failures up to five attempts with 60-second waits, persists every result, and returns only the final manifest path and counts after all jobs settle. Read the manifest and its referenced task files in bounded chunks. Requires VS Code Local. Inspection workers use their agent-file model configuration; only validator jobs require an explicit plan/settings model. Never launch the same stage twice to poll it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "planPath": {
+              "type": "string",
+              "description": "Absolute path to the stage plan outside the reviewed checkout and Git directories."
+            }
+          },
+          "required": [
+            "planPath"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "frontendReview_environment",
+        "toolReferenceName": "environment",
+        "displayName": "Inspect Frontend Review Dispatcher",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Check Local runSubagent availability, input schema, dispatcher settings, and available model names without starting workers. Use before preparing a frontend review stage. Inspection workers use agent-file model preferences. The Chat picker and resolved worker models are not available through this API; select only the user's intended validator model.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "^1.109.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}

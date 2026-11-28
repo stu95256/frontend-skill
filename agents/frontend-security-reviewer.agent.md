@@ -2,6 +2,7 @@
 name: Frontend Security Reviewer
 description: Review frontend diffs for security and privacy regressions.
 target: vscode
+model: ['2 coder (customendpoint)']
 user-invocable: false
 tools: [read, search, execute]
 agents: []

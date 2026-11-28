@@ -31,6 +31,7 @@ for path in \
   skills \
   agents \
   instructions \
+  extensions/frontend-review-dispatcher \
   scripts/install-vscode-chat.sh \
   scripts/validate_skill_catalog.py \
   tests/test_vscode_conversion.py \
@@ -62,6 +63,16 @@ mkdir -p "${bundle_root}/scripts" "${bundle_root}/tests" "${bundle_root}/docs"
 cp -a "${repo_root}/skills" "${bundle_root}/skills"
 cp -a "${repo_root}/agents" "${bundle_root}/agents"
 cp -a "${repo_root}/instructions" "${bundle_root}/instructions"
+extension_source="${repo_root}/extensions/frontend-review-dispatcher"
+extension_target="${bundle_root}/extensions/frontend-review-dispatcher"
+mkdir -p "$extension_target"
+for entry in package.json package-lock.json tsconfig.json .vscodeignore README.md LICENSE src scripts; do
+  [[ -e "$extension_source/$entry" ]] && cp -a "$extension_source/$entry" "$extension_target/"
+done
+if [[ -f "${repo_root}/dist/frontend-review-dispatcher.vsix" ]]; then
+  mkdir -p "${bundle_root}/dist"
+  cp "${repo_root}/dist/frontend-review-dispatcher.vsix" "${bundle_root}/dist/"
+fi
 cp "${repo_root}/scripts/install-vscode-chat.sh" "${bundle_root}/scripts/"
 cp "${repo_root}/scripts/validate_skill_catalog.py" "${bundle_root}/scripts/"
 cp "${repo_root}/scripts/build-vscode-chat-bundle.sh" "${bundle_root}/scripts/"

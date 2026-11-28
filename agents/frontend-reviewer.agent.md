@@ -2,6 +2,7 @@
 name: Frontend Reviewer
 description: Review an assigned frontend diff using one specified perspective.
 target: vscode
+model: ['2 coder (customendpoint)']
 user-invocable: false
 tools: [read, search, execute]
 agents: []

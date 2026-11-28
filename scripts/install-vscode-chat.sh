@@ -5,9 +5,10 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 target="${HOME}/.copilot"
 dry_run=false
 skill_profile=core
+install_review_extension=false
 
 usage() {
-  printf 'Usage: %s [--target PATH] [--skills core|all] [--dry-run]\n' "$0"
+  printf 'Usage: %s [--target PATH] [--skills core|all] [--install-review-extension] [--dry-run]\n' "$0"
   printf 'Installs the core skill profile by default; use --skills all for the complete catalog.\n'
   printf 'Custom targets need VS Code discovery configuration.\n'
 }
@@ -21,6 +22,10 @@ while (($#)); do
       ;;
     --dry-run)
       dry_run=true
+      shift
+      ;;
+    --install-review-extension)
+      install_review_extension=true
       shift
       ;;
     --skills)
@@ -91,6 +96,12 @@ printf 'Skill profile: %s (%d of %d skills)\n' "$skill_profile" "${#selected_ski
 printf '%s -> %s\n' "${repo_root}/skills" "${target}/skills"
 printf '%s -> %s\n' "${repo_root}/agents" "${target}/agents"
 printf '%s -> %s\n' "${repo_root}/instructions" "${target}/instructions"
+review_vsix="${repo_root}/dist/frontend-review-dispatcher.vsix"
+if [[ "$install_review_extension" == true ]]; then
+  printf 'Review Extension: %s (code --install-extension)\n' "$review_vsix"
+  [[ -f "$review_vsix" ]] || { printf 'Build the review VSIX first; see extensions/frontend-review-dispatcher/README.md\n' >&2; exit 1; }
+  command -v code >/dev/null || { printf 'VS Code CLI is required to install the review Extension.\n' >&2; exit 1; }
+fi
 
 if [[ "$dry_run" == true ]]; then
   exit 0
@@ -156,8 +167,12 @@ for catalog_file in README.md SKILLS_MANIFEST.md VALIDATION_REPORT.md; do
 done
 cp -a "$repo_root/agents/." "$target/agents/"
 cp -a "$repo_root/instructions/." "$target/instructions/"
+if [[ "$install_review_extension" == true ]]; then
+  code --install-extension "$review_vsix"
+fi
 
 printf 'Installed %s skill profile (%d skills); VS Code profile settings and BYOK credentials were not changed.\n' "$skill_profile" "${#selected_skills[@]}"
 printf 'Start a Local session, select your tool-capable BYOK model, then open Chat: Open Customizations and inspect Chat Diagnostics.\n'
 printf 'Confirm agents/instructions are discovered from the installed target; register custom locations in the active profile if needed.\n'
 printf 'Native Copilot requires adapted agent configuration and its task schema; enabling BYOK alone does not convert Local agents.\n'
+printf 'Staged/branch review also requires Frontend Review Dispatcher; build/install its VSIX and configure the intended model.\n'

@@ -63,7 +63,7 @@ BYOK Provider 與模型設定仍屬於目前的 VS Code Profile；不要搬入 `
 1. 重新載入 VS Code 視窗。
 2. 新建 **Local** session，選取已設定的 BYOK 模型；執行 **Chat: Open Customizations**，確認 Skills、Agents、Instructions 均出現且來源路徑正確。
 3. 在 Chat 視窗開啟 **Diagnostics**，確認沒有 invalid name、frontmatter 或 missing resource 錯誤。
-4. 在 Tools 選單啟用 `agent/runSubagent`。
+4. Review coordinator 需先安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)，在 Tools 選單啟用其 `environment`／`runStage`，並明確設定預期模型。其他 coordinator 啟用 `agent/runSubagent`。
 5. 確認 Agent picker 只有本 catalog 的 **Frontend Implementation**、**Frontend Review**、**VS Code Skill Creator** 三個入口（其他個人 Agent 不受影響）。
 6. 選取 **Frontend Review** 並要求 staged review；在測試 Repository 暫存小型 diff，確認主 Agent 顯示兩個以上獨立 `Frontend Reviewer` subagent calls。
 7. 執行 Repository validator：
@@ -97,7 +97,9 @@ agents:
   - Frontend Reviewer
 ```
 
-Coordinator 的正文以 `#tool:agent/runSubagent` 引用工具，再實際呼叫它。呼叫參數使用 `agentName` 指定 worker、`description` 簡述工作、`prompt` 提供完整任務。`agents` 中的名稱區分大小寫，必須與 worker 的 `name` 完全一致。省略 `agentName` 會繼承目前 agent，不能當成嚴格 review 的匿名備援。每次 Local 呼叫都是 stateless one-shot；重試建立新 invocation，重新提供完整任務、限制和預期輸出。原生 Copilot 的 `task` 不是這個 API 的別名。
+Frontend Review 的 main agent 透過 `frontend-skill.frontend-review-dispatcher/runStage` 每階段提交一次計畫，由 Extension 直接呼叫 Local subagent；main agent 不逐個派工。預設一次啟動所有就緒任務，失敗等待 60 秒，每任務最多 5 次嘗試；單次上限預設 15 分鐘，可調整。結果分檔保存到 checkout 外，全階段結束只回傳 manifest 位置，main agent 再分批讀取，包含失敗紀錄。詳見[批次派工協定](../skills/frontend-staged-review-workflow/references/batch-dispatch.md)。
+
+其他 coordinator 仍以 `#tool:agent/runSubagent` 直接呼叫工具。Extension 的後端呼叫和這些直接呼叫都使用 `agentName` 指定 worker、`description` 簡述工作、`prompt` 提供完整任務；review Extension 另明確提供預期 `model`。`agents` 中的名稱區分大小寫，必須與 worker 的 `name` 完全一致。省略 `agentName` 會繼承目前 agent，不能當成嚴格 review 的匿名備援。Local 呼叫為 stateless one-shot；原生 Copilot 的 `task` 不是這個 API 的別名。
 
 三個 coordinator 均設定 `disable-model-invocation: true` 並執行頂層檢查；worker 沒有 `agent` tool，且明確設定 `agents: []`。`chat.subagents.allowInvocationsFromSubagents` 維持 `false`。這些是本 catalog 的單層流程限制，並不表示 VS Code 不支援有界的 recursive workflows。
 

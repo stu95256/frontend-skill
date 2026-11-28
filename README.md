@@ -36,15 +36,17 @@ The catalog targets React, TypeScript, Tailwind/shadcn, AG Grid React, Ant Desig
 
 These workflows combine an Agent Skill for reusable policy with a VS Code custom coordinator agent for tools, handoffs, and named subagents:
 
-- [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/) — reviews `git diff --cached` only, dispatches at least two real sub-agents per selected skill, and excludes unit-test-only suggestions.
+- [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/) — reviews `git diff --cached` only, uses the Extension to dispatch at least two real sub-agents per selected skill, and excludes unit-test-only suggestions.
 - [`frontend-branch-review-workflow`](./skills/frontend-branch-review-workflow/) — pins source, target, and merge-base SHAs and reviews only committed merge-base-to-source changes.
 - [`frontend-staged-commit-message`](./skills/frontend-staged-commit-message/) — explains the staged intent and type choice, then returns at least five one-line English subjects ordered from simple to detailed, without staging, editing, committing, or pushing.
 - [`frontend-staged-review-workflow`](./skills/frontend-staged-review-workflow/) and [`frontend-branch-review-workflow`](./skills/frontend-branch-review-workflow/) share the **Frontend Review** coordinator while retaining separate Git scopes.
-- Their [shared review contract](./skills/frontend-staged-review-workflow/references/review-contract.md) pins evidence, routes specialists including TanStack Query, permits evidenced Low/nit convention findings and requires exact lockfile-matched dependency source for implementation claims. The [runtime/evidence protocol](./skills/frontend-staged-review-workflow/references/runtime-and-evidence.md) keeps orchestration top-level, preserves exact raw results and frozen evidence in a separate immutable store, applies tiered bounded recovery, adds an optional Azure description worker, and splits validator evidence into bounded batches. Compact JSON is preferred; semantic completeness and evidence establish valid coverage.
+- Their [shared review contract](./skills/frontend-staged-review-workflow/references/review-contract.md) pins evidence, routes specialists including TanStack Query, permits evidenced Low/nit convention findings and requires exact lockfile-matched dependency source for implementation claims. The [runtime/evidence protocol](./skills/frontend-staged-review-workflow/references/runtime-and-evidence.md) keeps orchestration top-level and uses the [Frontend Review Dispatcher Extension](./extensions/frontend-review-dispatcher/README.md) for direct programmatic worker invocation. Each stage launches all ready jobs by default, retries execution failures after 60 seconds for at most five attempts, and applies a configurable 15-minute timeout per attempt. Exact raw results stay in an external immutable store; only the final stage-manifest reference returns to the main agent for bounded reads. Compact JSON is preferred; semantic completeness and evidence establish valid coverage.
 
 [`azure-devops-create-pr`](./skills/azure-devops-create-pr/) is a standalone workflow that uses the connected Azure DevOps MCP without a dedicated coordinator. It creates PRs from committed branch changes, asks which SPECs and work item IDs to include, skips work item correctness checks, and automatically uses its bundled template when the repository template cannot be obtained.
 
 All coordinator and worker definitions live in [`agents/`](./agents/). Worker agents are hidden from the picker and explicitly allowlisted by coordinators. Subagent invocations are treated as stateless; retries receive a complete task packet instead of relying on follow-up messages.
+
+Staged/branch review requires the separately installed Extension VSIX; skills and scripts alone cannot access the active Chat invocation token. See [build, install and live smoke verification](./extensions/frontend-review-dispatcher/README.md). Inspection workers use their installed agent-file model preferences; validator models retain explicit selection in the stage plan or Extension setting. The public tool API cannot read the Chat picker selection or the resolved worker model. Other catalog coordinators retain their existing direct delegation behavior.
 
 ## Validation
 
@@ -84,6 +86,8 @@ bash scripts/install-vscode-chat.sh --skills all
 ```
 
 The installer copies the selected skill profile plus all catalog agents and instructions into `~/.copilot`, removes catalog-owned skills outside the selected profile, retires superseded entries, and preserves unrelated personal customizations and VS Code/BYOK settings. See the [Ubuntu setup and diagnostics guide](./docs/VS_CODE_CHAT_SETUP.zh-TW.md).
+
+After building the review VSIX, `bash scripts/install-vscode-chat.sh --install-review-extension` also installs it with the VS Code CLI. Without that option the installer only copies the catalog; a missing review Extension is reported as `Incomplete`, with no fallback to main-agent mass dispatch.
 
 To move the catalog into a VM as one file, build the portable archive:
 
