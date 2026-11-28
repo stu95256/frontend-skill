@@ -89,13 +89,7 @@ The installer copies the selected skill profile plus all catalog agents and inst
 
 After building the review VSIX, `bash scripts/install-vscode-chat.sh --install-review-extension` also installs it with the VS Code CLI. Without that option the installer only copies the catalog; a missing review Extension is reported as `Incomplete`, with no fallback to main-agent mass dispatch.
 
-To move the catalog into a VM as one file, build the portable archive:
-
-```bash
-bash scripts/build-vscode-chat-bundle.sh
-```
-
-Copy `dist/frontend-skill-vscode-chat-bundle.tar.gz` to the Ubuntu VM, extract it, and run the bundled installer. See the [VM copy-and-install guide](./docs/VM_COPY_GUIDE.zh-TW.md) for Git, `scp`, shared-folder, and direct-copy options.
+To transfer the catalog to a VM without direct Git access, use the Base64 transfer workflow in [`base64-transfer/README.md`](./base64-transfer/README.md). See the [VM copy-and-install guide](./docs/VM_COPY_GUIDE.zh-TW.md) for Git, `base64-transfer`, and direct-copy options.
 
 Repository folders are canonical source only; VS Code does not discover this root layout automatically. Install it under `~/.copilot`, reload VS Code, then use **Chat: Open Customizations** and Chat Diagnostics to verify discovery in a Local session. Local UI-created agents/instructions may live in Profile storage; register the installed catalog locations if your version/profile does not discover them. The installer copies files without editing Profile settings, selecting a harness, or configuring credentials.
 

@@ -51,13 +51,15 @@ frontend-skill.7z: OK
 7z x frontend-skill.7z
 ```
 
-此傳輸包是既有快照，包含 `frontend-skill-vscode-chat/`；不能假設它與目前 Repository 來源相同。需要本次 BYOK 相容性修正時，先依[目前安裝指南](../docs/VM_COPY_GUIDE.zh-TW.md)從最新來源重新建立 bundle。解壓後執行：
+此傳輸包若為先前建立的快照，解壓後請確認其內容是否為最新版本；若 Repository 來源有更新，請重新打包 `frontend-skill.7z` 並依上方步驟重新產生 `transfer.txt` 與 `frontend-skill.7z.sha256.txt`。解壓後進入專案目錄執行：
 
 ```bash
 cd frontend-skill-vscode-chat
 bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
+
+（若解壓後的資料夾名稱為 `frontend-skill`，請先 `cd frontend-skill`。）
 
 2026-10-29 的舊快照記錄為 59 個 Skills、10 個 Agents 與 2 份 instructions；目前 catalog 數量以來源 validator 為準。解壓後應使用包內的使用指南，不能把本 Repository 的新版 [Custom Agents 中文使用指南](../docs/AGENT_USAGE_GUIDE.zh-TW.md)視為舊包已具備的功能。
 

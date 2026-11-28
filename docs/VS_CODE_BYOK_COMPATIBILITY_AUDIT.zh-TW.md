@@ -31,7 +31,7 @@ Local UI 建立的個人 agents／instructions 可使用 Profile storage；目�
 
 - Anthropic authoring reference、Claude 測試案例、visual companion 分平台啟動範例與 skill-scanner 風險矩陣保留，但補上適用範圍；外來工具名稱不會被當作 Local API。
 - 根目錄早期 research files 與舊 validation 段落是有日期的歷史記錄，不能取代目前安裝指南。
-- [Base64 傳輸說明](../base64-transfer/README.md) 改為明確標示既有快照。本次沒有重建舊 binary／Base64 分發檔；SHA-256 僅證明傳輸完整，不代表版本新鮮。需要最新包時從目前來源執行 [bundle builder](../scripts/build-vscode-chat-bundle.sh)。
+- [Base64 傳輸說明](../base64-transfer/README.md) 改為明確標示既有快照；SHA-256 僅證明傳輸完整，不代表版本新鮮。需要最新包時應從目前來源重新打包並透過 `base64-transfer` 傳輸。
 
 ## 本次驗證與限制
 

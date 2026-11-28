@@ -28,7 +28,7 @@
 ~/.config/Code/User/prompts/*.prompt.md
 ```
 
-BYOK API key、token 和其他 credentials 不包含在 bundle 中，也不應加入 Repository 或壓縮檔。
+BYOK API key、token 和其他 credentials 不應加入 Repository 或傳輸壓縮檔。
 
 ## 方法 A：VM 能連 GitHub（最簡單）
 
@@ -55,39 +55,39 @@ bash scripts/install-vscode-chat.sh
 
 安裝器會同步所選 profile，並保留 `~/.copilot` 中其他名稱的個人自訂內容。
 
-## 方法 B：複製單一壓縮檔到 VM
+## 方法 B：透過 `base64-transfer` 傳輸到 VM
 
-### 1. 在來源電腦建立 bundle
+若 VM 無法直接連線 GitHub 或無法直接傳送二進位壓縮檔，請使用 [`base64-transfer/README.md`](../base64-transfer/README.md) 的純文字傳輸流程：
 
-從 Repository root 執行：
+### 1. 在來源電腦準備傳輸文字檔
 
-```bash
-bash scripts/build-vscode-chat-bundle.sh
-```
-
-產物：
+將專案打包為 `base64-transfer/frontend-skill.7z` 後，依 [`base64-transfer/README.md`](../base64-transfer/README.md) 的 PowerShell 指令產生：
 
 ```text
-dist/frontend-skill-vscode-chat-bundle.tar.gz
+base64-transfer/transfer.txt
+base64-transfer/frontend-skill.7z.sha256.txt
 ```
 
-### 2. 傳到 VM
+### 2. 傳到 VM 並還原驗證
 
-可使用 VM shared folder、拖放、USB，或從來源電腦執行：
+將 `transfer.txt` 與 `frontend-skill.7z.sha256.txt` 傳送到 Ubuntu VM 的同一目錄後執行：
 
 ```bash
-scp dist/frontend-skill-vscode-chat-bundle.tar.gz <vm-user>@<vm-ip>:~/
+base64 --ignore-garbage --decode transfer.txt > frontend-skill.7z && printf '%s  %s\n' "$(tr -d '\r\n' < frontend-skill.7z.sha256.txt)" frontend-skill.7z | sha256sum --check -
 ```
 
-### 3. 在 Ubuntu VM 安裝
+### 3. 解壓縮並安裝
+
+確認顯示 `frontend-skill.7z: OK` 後：
 
 ```bash
-cd ~
-tar -xzf frontend-skill-vscode-chat-bundle.tar.gz
-cd frontend-skill-vscode-chat
+7z x frontend-skill.7z
+cd frontend-skill
 bash scripts/install-vscode-chat.sh --dry-run
 bash scripts/install-vscode-chat.sh
 ```
+
+（若壓縮檔解壓後的目錄名稱為舊版 `frontend-skill-vscode-chat`，請先 `cd frontend-skill-vscode-chat`。）
 
 壓縮檔內的安裝器同樣預設 core profile；完整安裝使用 `--skills all`。
 
@@ -115,7 +115,7 @@ cp -a /path/to/copied-catalog/instructions/. ~/.copilot/instructions/
 ~/.config/Code/User/settings.json
 ```
 
-若從另一台 Ubuntu 搬 Profile，關閉 VS Code 後可複製上述檔案，但必須自行安全地重新設定 credentials。不要從 Repository bundle 還原 secrets。
+若從另一台 Ubuntu 搬 Profile，關閉 VS Code 後可複製上述檔案，但必須自行安全地重新設定 credentials。不要從傳輸壓縮檔還原 secrets。
 
 在 `settings.json` 確認：
 
@@ -125,7 +125,7 @@ cp -a /path/to/copied-catalog/instructions/. ~/.copilot/instructions/
 }
 ```
 
-用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；review 另需安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)。檢查 worker 的模型由其 agent 檔案指定，需確認 VM 上可用；驗證模型沿用 Extension 設定或 stage plan 的明確選擇。先在來源機器執行 Extension 的 `npm run package`，可讓 bundle 帶入 VSIX；VM 端以 `bash scripts/install-vscode-chat.sh --install-review-extension` 安裝，或在來源未附 VSIX 時於 VM 依 Extension 說明建置。其他 coordinator 使用 `agent/runSubagent`；named workers 均需可發現。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
+用 **Chat: Manage Language Models** 新增模型並在 Local session 選取。模型必須支援 tool calling；review 另需安裝 [Frontend Review Dispatcher](../extensions/frontend-review-dispatcher/README.md)。檢查 worker 的模型由其 agent 檔案指定，需確認 VM 上可用；驗證模型沿用 Extension 設定或 stage plan 的明確選擇。若傳輸包已附帶 `dist/frontend-review-dispatcher.vsix`，VM 端可直接以 `bash scripts/install-vscode-chat.sh --install-review-extension` 安裝；若未附帶 VSIX，則於 VM 依 Extension 說明建置。其他 coordinator 使用 `agent/runSubagent`；named workers 均需可發現。`chat.agentHost.byokModels.enabled` 只用於原生 Copilot Agent Host 的實驗性 BYOK 支援，不是 Local 安裝條件。
 
 Local 的個人 agents／instructions 也可能位於 VS Code Profile storage。複製到 `~/.copilot` 後，必須用 Diagnostics 核對實際來源；未載入時依[安裝與發現位置說明](./VS_CODE_CHAT_SETUP.zh-TW.md)設定 `chat.agentFilesLocations`／`chat.instructionsFilesLocations` 或從 Local 的 Customizations UI 建立。不要重複安裝同名角色。
 
@@ -146,7 +146,7 @@ find ~/.copilot/agents -maxdepth 1 -name '*.agent.md' | wc -l
 find ~/.copilot/instructions -maxdepth 1 -name '*.instructions.md' | wc -l
 ```
 
-本 bundle 應至少安裝：
+本次應至少安裝：
 
 ```text
 60 skills
@@ -156,9 +156,9 @@ find ~/.copilot/instructions -maxdepth 1 -name '*.instructions.md' | wc -l
 
 「至少」是因為 `~/.copilot` 可能已包含其他個人 customization。
 
-## 可選：在 VM 驗證 bundle 本身
+## 可選：在 VM 驗證 catalog 本身
 
-在解壓後的 `frontend-skill-vscode-chat` 目錄執行：
+在解壓後（或 clone 後）的專案根目錄執行：
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
@@ -180,7 +180,7 @@ VS Code Chat catalog validation passed: 60 skills, 10 custom agents, 2 instructi
 bash scripts/install-vscode-chat.sh
 ```
 
-使用 review 時，也要安裝更新 bundle 所附的 VSIX：
+使用 review 時，也要安裝更新版的 VSIX：
 
 ```bash
 bash scripts/install-vscode-chat.sh --install-review-extension
