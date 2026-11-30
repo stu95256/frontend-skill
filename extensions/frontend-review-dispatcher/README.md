@@ -22,6 +22,8 @@ Reload VS Code, select the Local harness and **Frontend Review**, and enable **I
 
 ## Settings
 
+The staged/branch skills use the dispatcher only for primary reviewers and semantic coverage/claim validators. Their Python helpers capture snapshots, verify raw/normalized results and inventories, and generate the final verdict/report locally. No final-manifest/formatter agent is dispatched; the legacy stage-kind enum remains accepted for existing external callers. See [mechanical automation](../../skills/frontend-staged-review-workflow/references/automation.md).
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `frontendReviewDispatcher.maxConcurrency` | `0` | Launch all ready jobs; a positive integer caps active attempts across stages in this host |

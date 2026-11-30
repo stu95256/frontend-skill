@@ -40,7 +40,7 @@ Create one JSON plan with this shape (replace sample paths/identities and the ex
 }
 ```
 
-`jobs` contains all required independent seats, not just the single illustrative seat above. Valid kinds are `primary`, `validation`, `final-manifest`, `repair`. Valid result kinds are `primary`, `validator`, `auxiliary`; use the corresponding worker from the coordinator roster. Every job requires matching `packet_id`, `snapshot_id`, `scope_id`; primary jobs also require reviewer/Skill identities; validator jobs require `pass_id`, `batch_id`, `draft_id`. For auxiliary jobs use the separate Azure response contract. Inspection-only plans need no model field.
+`jobs` contains all required independent seats. Workflow stage kinds are `primary`, `validation`, `repair`; do not submit `final-manifest` jobs. Final reconciliation is [local automation](automation.md). Result kinds remain `primary`, `validator`, `auxiliary`. Jobs bind packet/snapshot/scope; primary also binds reviewer/Skill; validators bind pass/batch/draft. Add generated coverage `input_id` to `expected`. Auxiliary uses its separate contract. Inspection-only plans need no model field.
 
 IDs use 1–96 ASCII letters/digits/underscores/hyphens, starting with a letter or digit. Keep the same `runId` for the pinned snapshot and unique `stageId` for each logical stage. Keep a job's ID through evidence corrections to retain assignment lineage. Only new independent seats get distinct job IDs. A run ID cannot be reused for a different repository/snapshot.
 
@@ -54,7 +54,7 @@ Call `frontend-skill.frontend-review-dispatcher/runStage` (`frontendReview_runSt
 
 Submit the plan once and wait for the tool response. The Extension owns worker execution. Do not replay the call while it is pending or to retrieve its results.
 
-Primary, coverage/claims and final-manifest are separate stages. Main-agent aggregation/deduplication happens after the primary response, then coverage and claim batches share one validation stage. Submit the final-manifest stage after required validation/corrections and optional auxiliary outcomes are known. Inspect blocked/degraded reviews or validator `valid=false` for semantic repair.
+Primary and semantic validation are separate stages. After primary aggregation run `review_finalize.py prepare`; coverage/claims share one validation stage. After corrections/auxiliary outcomes settle, run `review_finalize.py finalize` locally. The Extension retains the legacy stage enum for old plans; these workflows never use a final-manifest worker. Inspect blocked/degraded reviews or `valid=false` for bounded semantic repair.
 
 ## Read the result
 

@@ -81,13 +81,29 @@ def validate_plan(plan: dict[str, Any]) -> dict[str, str]:
         for key in (*IDENTITY_FIELDS, "seat_id"):
             if not isinstance(assignment.get(key), str) or not assignment[key]:
                 raise PreflightError(f"assignment requires {key}")
-        if assignment["seat_id"] in seats or assignment["reviewer_id"] in reviewers:
+        retired = assignment.get("retired")
+        if "retired" in assignment and (not isinstance(retired, dict)
+                or not isinstance(retired.get("reason"), str) or not retired["reason"].strip()):
+            raise PreflightError("retired assignment requires a nonempty reason")
+        if assignment["seat_id"] in seats or (retired is None and assignment["reviewer_id"] in reviewers):
             raise PreflightError("one selected attempt per unique seat/reviewer is required")
         seats.add(assignment["seat_id"])
-        reviewers.add(assignment["reviewer_id"])
+        if retired is None:
+            reviewers.add(assignment["reviewer_id"])
         assigned = string_ids(assignment.get("assigned_cells"), "assigned_cells")
         if not assigned or any(skills.get(cell) != assignment["skill_used"] for cell in assigned):
             raise PreflightError("assigned cells must belong to the assignment Skill")
+    by_seat = {a["seat_id"]: a for a in assignments}
+    for assignment in assignments:
+        if "retired" not in assignment:
+            continue
+        replacements = string_ids(assignment["retired"].get("replacement_seat_ids"), "replacement_seat_ids")
+        if not replacements or any(seat not in by_seat or "retired" in by_seat[seat]
+                or by_seat[seat]["skill_used"] != assignment["skill_used"] for seat in replacements):
+            raise PreflightError("retirement requires active replacement seats using the same Skill")
+        covered = {cell for seat in replacements for cell in by_seat[seat]["assigned_cells"]}
+        if not set(assignment["assigned_cells"]) <= covered:
+            raise PreflightError("replacement seats do not cover the retired assignment scope")
     identities = plan.get("git_identities", {})
     if not isinstance(identities, dict) or any(not isinstance(v, str) or not v for v in identities.values()):
         raise PreflightError("git_identities must map fields to pinned strings")
@@ -97,6 +113,8 @@ def validate_plan(plan: dict[str, Any]) -> dict[str, str]:
 
 def check_response(record: dict[str, Any], assignment: dict[str, Any], plan: dict[str, Any]) -> list[str]:
     errors = [f"mismatched {key}" for key in IDENTITY_FIELDS if record.get(key) != assignment[key]]
+    if "execution_status" in assignment and assignment["execution_status"] != "returned":
+        errors.append("submitted job did not return successfully")
     if record.get("snapshot_id") != plan["snapshot_id"]:
         errors.append("mismatched snapshot_id")
     for key, expected in plan.get("git_identities", {}).items():
@@ -134,7 +152,8 @@ def preflight(plan: dict[str, Any], base: Path) -> dict[str, Any]:
     seats: dict[str, list[str]] = {cell: [] for cell in skills}
     results: list[dict[str, Any]] = []
     for assignment in plan["assignments"]:
-        result: dict[str, Any] = {"seat_id": assignment["seat_id"], "reviewer_id": assignment["reviewer_id"], "eligible": False}
+        result: dict[str, Any] = {"seat_id": assignment["seat_id"], "reviewer_id": assignment["reviewer_id"],
+                                  "eligible": False, "retired": "retired" in assignment}
         try:
             if not isinstance(assignment.get("raw_path"), str) or not assignment["raw_path"]:
                 raise PreflightError("raw_path is unavailable")
@@ -147,9 +166,24 @@ def preflight(plan: dict[str, Any], base: Path) -> dict[str, Any]:
             record, log = normalize(raw)
             canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
             result.update(normalized=record, normalization_log=log, normalized_sha256=hashlib.sha256(canonical).hexdigest())
+            if "normalized_path" in assignment:
+                normalized_raw = (base / assignment["normalized_path"]).read_bytes()
+                if (hashlib.sha256(normalized_raw).hexdigest() != assignment.get("normalized_sha256")
+                        or len(normalized_raw) != assignment.get("normalized_size")):
+                    raise PreflightError("normalized hash/size differs from persisted receipt")
+                persisted = load_object(normalized_raw.decode("utf-8-sig"))
+                if persisted.get("record") != record:
+                    raise PreflightError("normalized record differs from parsed raw output")
+                # The two helpers use different wording for the same BOM operation.
+                transforms = [x.replace("remove UTF-8 BOM", "strip BOM") for x in log]
+                if persisted.get("transformations") != transforms:
+                    raise PreflightError("normalization transformation log differs")
+                ref = persisted.get("raw_ref", {})
+                if not isinstance(ref, dict) or ref.get("sha256") != digest or ref.get("size") != len(raw) or ref.get("id") != "sha256:" + digest:
+                    raise PreflightError("normalized raw_ref differs from original raw output")
             errors = check_response(record, assignment, plan)
-            result.update(errors=errors, eligible=not errors)
-            if not errors:
+            result.update(errors=errors, eligible=not errors and not result["retired"])
+            if result["eligible"]:
                 for cell in record["reviewed_scope"]:
                     seats[cell].append(assignment["seat_id"])
         except (OSError, UnicodeError, ValueError, RecursionError) as exc:
@@ -158,9 +192,14 @@ def preflight(plan: dict[str, Any], base: Path) -> dict[str, Any]:
     gaps = [cell for cell, ids in seats.items() if len(ids) < 2]
     return {
         "snapshot_id": plan["snapshot_id"], "records": results,
+        "raw_finding_inventory": [
+            {"raw_id": "sha256:" + r["raw_sha256"],
+             "finding_ids": [f["finding_id"] for f in r["normalized"]["findings"]]}
+            for r in results if r["eligible"]
+        ],
         "coverage": [{"cell_id": cell, "skill_used": skills[cell], "seat_ids": ids, "count": len(ids)} for cell, ids in seats.items()],
         "coverage_gaps": gaps,
-        "mechanically_complete": not gaps and all(r["eligible"] for r in results),
+        "mechanically_complete": not gaps and all(r["eligible"] or r["retired"] for r in results),
         "limits": "Does not prove source provenance, criteria inspection, independence, finding truth or final approval.",
     }
 

@@ -136,6 +136,39 @@ class ReviewEvidenceTests(unittest.TestCase):
         with self.assertRaises(evidence.EvidenceError):
             evidence.validate_git_args(["log", "--format=%(unapproved)"])
 
+    def test_remote_and_symbolic_ref_capture_cannot_modify_git_state(self) -> None:
+        self.git("remote", "add", "fixture", str(self.repo))
+        config = self.repo / ".git/config"
+        head = self.repo / ".git/HEAD"
+        before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (config, head)}
+        for args in (
+            ["remote", "add", "unexpected", str(self.repo)],
+            ["remote", "remove", "fixture"],
+            ["remote", "rename", "fixture", "unexpected"],
+            ["remote", "set-url", "fixture", "unexpected"],
+            ["remote", "get-url", "fixture", "unexpected"],
+            ["remote", "--", "add", "unexpected", str(self.repo)],
+            ["symbolic-ref", "HEAD", "refs/heads/unexpected"],
+            ["symbolic-ref", "--quiet", "HEAD", "refs/heads/unexpected"],
+            ["symbolic-ref", "--", "HEAD", "refs/heads/unexpected"],
+            ["symbolic-ref", "--delete", "HEAD"],
+        ):
+            with self.subTest(args=args), self.assertRaises(evidence.EvidenceError):
+                self.store.capture_git(args)
+        self.assertFalse(self.store.root.exists())
+        for args in (
+            ["remote", "get-url", "fixture"],
+            ["symbolic-ref", "HEAD"],
+            ["symbolic-ref", "--quiet", "HEAD"],
+            ["symbolic-ref", "--quiet", "--short", "HEAD"],
+        ):
+            with self.subTest(args=args):
+                capture = self.store.capture_git(args)
+                receipt = json.loads(self.store.get(capture["receipt"]["id"]))
+                self.assertEqual(0, receipt["origin"]["exit_code"])
+                self.assertNotEqual(b"", self.store.get(capture["objects"]["stdout"]["id"]))
+        self.assertEqual(before, {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before})
+
     def test_rejects_object_directory_escape(self) -> None:
         outside = self.base / "elsewhere"
         outside.mkdir()

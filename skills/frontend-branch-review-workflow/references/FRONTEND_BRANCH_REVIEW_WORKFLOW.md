@@ -2,35 +2,22 @@
 
 This document owns branch Git scope. Use the [contract](../../frontend-staged-review-workflow/references/review-contract.md) and [runtime](../../frontend-staged-review-workflow/references/runtime-and-evidence.md) for review gates, preparation, parallel dispatch and validation.
 
-## Resolve and pin refs
+## Select capture inputs
 
-Source defaults to current branch; detached HEAD without explicit source requires clarification. Target defaults to `master`. Reject refs starting with `-` and resolve quoted inputs using `git rev-parse --verify --end-of-options "${REF}^{commit}"`. All subsequent evidence reads use resolved object IDs.
+Source defaults to the current named branch; detached HEAD requires an explicit source. Target defaults to `master`.
 
-For a named shared target with known remote and permitted network access, fetch exactly that target. For default origin/master, use `git fetch --no-tags origin master` and immediately pin the fetched commit from `FETCH_HEAD`; this fetch need not update origin/master. Honor fetch opt-outs and explicit pinned commits/tags; never guess a remote for local-only/ambiguous refs. Without fetch, record freshness as unverified unless deliberately pinned. No forced updates, pruning or pushes.
+For a named shared target with a known remote and permitted network access, pass that remote through `--fetch-remote` and its branch name through `--target`. Honor fetch opt-outs and explicitly pinned commits/tags. Never guess a remote for local-only or ambiguous refs.
 
-Resolve repository root, current branch/remote metadata and source concurrently where independent; effective target resolution follows fetch. Then run `git merge-base --all <target_sha> <source_sha>`. Require exactly one base. Missing refs, no base or multiple bases without an explicit integration strategy mean `Incomplete`. Equal SHAs or source being an ancestor of target have no new contribution; an empty endpoint diff alone does not prove that.
+Run the shared `review_snapshot.py branch` using [automation](../../frontend-staged-review-workflow/references/automation.md). Use its returned snapshot descriptor, state, fixed Git identities and target freshness. An empty snapshot has no source contribution to review.
 
-## Capture contribution and context
+## Contribution and additional context
 
-After pinning all three SHAs, batch these independent reads through the byte-preserving evidence store:
+Review only the captured merge-base-to-source contribution. Supply its patch and complete base/new file artifacts to reviewers. Index/worktree/untracked content is out of scope. Target-only changes are integration context; a finding requires an interaction introduced or worsened by the source contribution.
 
-```text
-git log --reverse --format='%H%x09%s' <merge_base_sha>..<source_sha>
-git log --reverse --format='%H%x09%s' <merge_base_sha>..<target_sha>
-git diff --no-ext-diff --no-textconv --find-renames --name-status -z <merge_base_sha> <source_sha>
-git diff --no-ext-diff --no-textconv --find-renames --stat <merge_base_sha> <source_sha>
-git diff --no-ext-diff --no-textconv --check <merge_base_sha> <source_sha>
-git diff --no-ext-diff --no-textconv --find-renames --full-index <merge_base_sha> <source_sha>
-```
+Select additional pinned package/lock/config/caller context for concrete review questions, including target context where it can affect the contribution. Required evidence must be ready for its affected assignment. Optional read-only textual integration evidence does not prove merge/application success. Never perform an actual merge or create a worktree for this review.
 
-Snapshot identity binds the three SHAs and captured patch. Retain refs, target freshness, commit movement, changed paths/rename mappings, stat/check results and source provenance. Index/worktree/untracked content is out of scope.
+## Finalize
 
-Read complete changed source/base files and relevant package/lock/config/caller contracts with `git show <pinned_sha>:<path>`. Capture target context where target movement can affect the contribution. Do not prefetch the entire repository at three commits; expand when an assigned question requires it. Target-only changes are context, not source findings without an interaction introduced/worsened by the contribution.
+Use [the branch scope adapter](../templates/subagent-prompt.md) and the shared runtime's review/validation stages, then finalize through [automation](../../frontend-staged-review-workflow/references/automation.md). Record material freshness/integration/visual limits in the finalization plan and return [the generated Chinese report](../templates/final-report.md).
 
-An optional supported `git merge-tree <merge_base_sha> <target_sha> <source_sha>` gives limited textual integration evidence, not proof of merge/application success. Never perform an actual merge or create a worktree for this review. Optional analysis/description acquisition can overlap preparation; required evidence must be ready for its affected assignment.
-
-## Finalize pinned identities
-
-Follow the shared runtime's concurrent reviewer and bounded-validator pipeline. Use [the branch scope adapter](../templates/subagent-prompt.md) and [Chinese report](../templates/final-report.md).
-
-Later ref movement does not invalidate pinned commits. Report source/target/merge-base SHAs, snapshot and material freshness/integration/visual limits. Do not re-fetch or recalculate refs/merge-base to finish the run; reviewing a newer tip requires a new run.
+Later ref movement does not invalidate pinned commits. Keep the returned identities for the whole run; reviewing a newer tip requires a fresh snapshot.

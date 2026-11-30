@@ -18,6 +18,6 @@ Select one mode:
 - [Staged](../skills/frontend-staged-review-workflow/SKILL.md): captured index contribution.
 - [Branch](../skills/frontend-branch-review-workflow/SKILL.md): pinned merge-base-to-source contribution.
 
-Follow the selected entrypoint's contract and runtime for worker selection, stage plans, review gates, evidence and semantic corrections. Do not reload every linked reference or inject coordinator procedures into worker prompts. Use #tool:frontend-skill.frontend-review-dispatcher/environment and #tool:frontend-skill.frontend-review-dispatcher/runStage as specified there. Apply the review gates to returned results and render the selected Chinese report. Missing required capability means `Incomplete`.
+Follow the selected contract/runtime and [automation](../skills/frontend-staged-review-workflow/references/automation.md). Run snapshot capture, mechanical preflight, bundle preparation and finalization through scripts. Delegate only primary reviews and semantic coverage/claims; never dispatch final-manifest, inventory, formatter or JSON-repair work. Use #tool:frontend-skill.frontend-review-dispatcher/environment and #tool:frontend-skill.frontend-review-dispatcher/runStage as specified. Return the program-generated Chinese report without substantive rewriting. Missing required capability means `Incomplete`.
 
 Only the external evidence store may receive bookkeeping writes. Never modify the reviewed checkout or remote resources; branch target fetch follows its procedure.

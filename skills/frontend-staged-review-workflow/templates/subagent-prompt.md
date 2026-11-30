@@ -4,7 +4,7 @@ Coordinator only. Populate this prompt for one seat; include the actual [finding
 
 ```text
 You are independent reviewer {REVIEWER_ID}, angle {REVIEWER_ANGLE}.
-Protocol v3; compact JSON preferred.
+Protocol v3; return one complete compact JSON object.
 Identity: {PACKET_ID}, {SNAPSHOT_ID}, {SCOPE_ID}
 Skill/path and actual read or injected criteria: {SKILL_AND_CRITERIA}
 Mode, pinned Git identities, blob/rename map: {MODE_SCOPE_AND_GIT_IDENTITIES}
@@ -40,6 +40,11 @@ Use supplied evidence IDs without repeating excerpts; new entries need origins,
 path/side/lines and actual content. No optional counts/end markers, repeated Git
 echoes or verdicts are needed. Never truncate coverage or
 findings to imply completion.
+Use repository-relative POSIX paths and line (positive integer) or location
+(precise quote). Severity: critical/high/medium/low; confidence: low/medium/high
+or 0-1; is_blocking is boolean. Narrative finding fields are nonempty strings;
+write concise Chinese suitable for direct report rendering. expected_behavior
+includes its applicable source. Convention findings are low/nonblocking.
 ```
 
 For staged mode, scope text binds captured HEAD/unborn marker, raw index identity and blob map; only captured cached hunks are reviewable. Indexed context uses captured blobs; pre-change context uses pinned base. Branch mode uses [its adapter](../../frontend-branch-review-workflow/templates/subagent-prompt.md).

@@ -78,6 +78,60 @@ class ReviewPreflightTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(precheck.PreflightError):
                 precheck.preflight(plan, self.base)
 
+    def test_retirement_requires_active_replacements_covering_the_same_skill_and_scope(self) -> None:
+        parent = copy.deepcopy(self.plan["assignments"][0])
+        parent.update(seat_id="parent", retired={"reason": "Split", "replacement_seat_ids": ["one"]})
+        self.plan["assignments"].append(parent)
+        self.assertTrue(self.check()["mechanically_complete"])
+        cases = [None, {}, {"reason": "", "replacement_seat_ids": ["one"]},
+                 {"reason": "Split", "replacement_seat_ids": []},
+                 {"reason": "Split", "replacement_seat_ids": ["missing"]},
+                 {"reason": "Split", "replacement_seat_ids": ["parent"]}]
+        for retirement in cases:
+            variant = copy.deepcopy(self.plan)
+            variant["assignments"][-1]["retired"] = retirement
+            with self.subTest(retirement=retirement), self.assertRaises(precheck.PreflightError):
+                precheck.preflight(variant, self.base)
+        for change in ("scope", "skill", "retired"):
+            variant = copy.deepcopy(self.plan)
+            replacement = variant["assignments"][0]
+            if change == "scope":
+                replacement["assigned_cells"] = ["a"]
+            elif change == "skill":
+                variant["required_cells"].append({"cell_id": "specialist", "skill_used": "specialist"})
+                replacement.update(skill_used="specialist", assigned_cells=["specialist"])
+            else:
+                replacement["retired"] = {"reason": "Split again", "replacement_seat_ids": ["two"]}
+            with self.subTest(change=change), self.assertRaises(precheck.PreflightError):
+                precheck.preflight(variant, self.base)
+
+    def test_retired_parent_cannot_supply_missing_replacement_coverage(self) -> None:
+        parent = copy.deepcopy(self.plan["assignments"][0])
+        parent.update(seat_id="parent", retired={"reason": "Split", "replacement_seat_ids": ["one"]})
+        self.plan["assignments"].append(parent)
+        self.records["one"].update(status="blocked", reviewed_scope=["a"], unreviewed_scope=["b"])
+        self.publish("one")
+        report = self.check()
+        self.assertFalse(report["mechanically_complete"])
+        self.assertEqual([1, 1], [c["count"] for c in report["coverage"]])
+        self.assertFalse(report["records"][-1]["eligible"])
+
+    def test_split_replacements_collectively_cover_parent_without_counting_it(self) -> None:
+        parent = copy.deepcopy(self.plan["assignments"][0])
+        parent.update(seat_id="parent", retired={"reason": "Split", "replacement_seat_ids": ["one", "shard-b"]})
+        sibling = copy.deepcopy(self.plan["assignments"][0])
+        sibling.update(seat_id="shard-b", reviewer_id="shard-b", packet_id="p-shard-b", assigned_cells=["b"])
+        self.plan["assignments"].extend([parent, sibling])
+        self.plan["assignments"][0]["assigned_cells"] = ["a"]
+        self.records["one"].update(reviewed_scope=["a"])
+        self.publish("one")
+        self.records["shard-b"] = {**self.records["one"], "reviewer_id": "shard-b", "packet_id": "p-shard-b",
+                                   "reviewed_scope": ["b"]}
+        self.publish("shard-b")
+        report = self.check()
+        self.assertTrue(report["mechanically_complete"])
+        self.assertEqual([["one", "two"], ["two", "shard-b"]], [c["seat_ids"] for c in report["coverage"]])
+
     def test_blocked_partial_wrong_identity_and_missing_criteria_do_not_count(self) -> None:
         cases = [
             {"status": "blocked"}, {"snapshot_id": "foreign"}, {"packet_id": "foreign"},

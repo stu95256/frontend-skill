@@ -14,14 +14,14 @@ Run **Frontend Review** as the top-level coordinator, or use a compatible top-le
 
 Read the [shared contract](../frontend-staged-review-workflow/references/review-contract.md), [runtime](../frontend-staged-review-workflow/references/runtime-and-evidence.md) and [branch procedure](references/FRONTEND_BRANCH_REVIEW_WORKFLOW.md) once.
 
-1. Resolve/fetch under the branch procedure and pin `source_sha`, `target_sha` and one `merge_base_sha`. Contribution is exclusively merge-base-to-source; target-only changes are integration context.
+1. Run `review_snapshot.py branch` using [the automation contract](../frontend-staged-review-workflow/references/automation.md) and branch procedure. It resolves refs, optionally fetches an explicitly selected remote target, pins the three SHAs and captures changed blobs. Contribution is exclusively merge-base-to-source; target-only changes are integration context.
 2. Batch independent captures and reuse frozen bytes. Exclude index/worktree/untracked content. Acquire changed files, relevant package/config/caller context and only risk-required dependency source.
 3. Select baseline and evidenced specialists using [Skill routing](../frontend-staged-review-workflow/references/skill-routing.md). Prepare complete [seat packets](templates/subagent-prompt.md) and two independent completed seats per required cell.
 
 ## Review and finalize
 
-Submit one frozen plan per stage to the [Extension batch tool](../frontend-staged-review-workflow/references/batch-dispatch.md), then read its returned manifest and all referenced per-job outcomes in bounded chunks. Aggregate/deduplicate primary findings, submit coverage/claim validation together, then the final-manifest stage. That gate requires all required child results and auxiliary outcomes. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md).
+Submit primary work through the [Extension batch tool](../frontend-staged-review-workflow/references/batch-dispatch.md). Run mechanical preflight, aggregate candidates, then `review_finalize.py prepare` to freeze coverage inputs and claim bundles. Submit semantic coverage/claim validation together using [validator packets](../frontend-staged-review-workflow/templates/validator-prompt.md). After all required and auxiliary outcomes settle, `review_finalize.py finalize` checks evidence, quorum, mappings and decisions, determines the verdict and renders the Chinese report. Never dispatch a final-manifest or formatter agent.
 
-Render [the Chinese report](templates/final-report.md) from the validated manifest. Later ref movement does not invalidate pinned objects; report reviewed SHAs without a final ref refresh.
+Return [the generated Chinese report](templates/final-report.md) without substantive rewriting. Later ref movement does not invalidate pinned objects; the program checks object availability without refreshing refs.
 
 Never edit the reviewed checkout, stage, commit, push, checkout, merge, rebase, reset or run mutating checks. Coordinator writes are limited to the external evidence store; only the procedure's explicit target fetch may update Git metadata.

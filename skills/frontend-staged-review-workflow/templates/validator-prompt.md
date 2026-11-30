@@ -1,9 +1,11 @@
 # Validator packet assembly
 
 Coordinator only. Send the populated common envelope below plus **one** batch body:
-- [Coverage](validator-coverage-prompt.md): raw/normalized fidelity, original finding inventory and per-cell quorum.
+- [Coverage](validator-coverage-prompt.md): semantic support for claimed inspection, criteria use and independent assignments.
 - [Claims](validator-claims-prompt.md): existing candidate proof; also inject [the finding gate](../references/finding-gate.md).
-- [Final manifest](validator-final-manifest-prompt.md): whole-run reconciliation and verdict.
+
+The program handles mechanical preflight, raw finding inventory and final-manifest
+reconciliation. Never dispatch a final-manifest validator or JSON formatter.
 
 Do not send the other batch bodies, full routing/runtime/recovery documents or unrelated source. Each packet remains self-contained with actual applicable contract rules, readable required artifacts and assignment data.
 
@@ -22,11 +24,11 @@ Return compact JSON with matching packet_id, snapshot_id, scope_id, pass_id,
 batch_id, draft_id; valid; checked_ids; unresolved_ids; inspected_raw_ids;
 inspected_evidence_ids; finding_checks; errors; missing_evidence; verdict_supported.
 checked_ids/unresolved_ids partition required_ids without foreign/duplicate IDs.
-Coverage also returns raw_finding_inventory as specified in its batch body;
-other batch kinds do not manufacture an inventory they did not inspect.
+Coverage echoes the program-generated input_id. Claims use program-generated
+bundle_id and evidence_refs in each finding_checks entry.
 List only artifacts actually inspected. Missing content requests identify exact
 origin/path/symbol. valid=false for gaps/contract errors. Optional counts/end
-markers are diagnostics. verdict_supported=false except a valid final manifest.
+markers are diagnostics. verdict_supported=false for every agent result.
 Keep reasons short; do not echo inputs or rewrite the report. Pending work outside
 this batch is neither a local gap nor evidence of whole-run completion.
 ```

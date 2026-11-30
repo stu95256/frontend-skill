@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write-once, content-addressed raw review evidence outside a Git checkout.
 
-This helper preserves bytes and verifies integrity; it does not establish that a
-set of captures forms a consistent Git snapshot. The coordinator owns that gate.
+This helper preserves bytes and verifies integrity. review_snapshot.py owns the
+consistent-snapshot gate; semantic evidence judgments remain with reviewers.
 """
 from __future__ import annotations
 
@@ -51,6 +51,16 @@ def validate_git_args(args: list[str]) -> None:
     if not args or any("\0" in arg for arg in args):
         raise EvidenceError("capture-git requires a read-only Git command")
     command, *tail = args
+    # These commands have mutating positional forms, so validating flags alone
+    # is insufficient. Permit only the exact read forms used by capture.
+    if command == "remote":
+        if len(tail) != 2 or tail[0] != "get-url" or not tail[1] or tail[1].startswith("-"):
+            raise EvidenceError("remote requires get-url and one remote name")
+        return
+    if command == "symbolic-ref":
+        if not tail or not tail[-1] or tail[-1].startswith("-") or any(arg not in {"--quiet", "--short"} for arg in tail[:-1]):
+            raise EvidenceError("symbolic-ref requires read-only options and exactly one ref")
+        return
     if command == "cat-file":
         if len(tail) != 2 or tail[0] not in {"blob", "commit", "tree", "tag", "-p", "-t", "-s", "-e"} or tail[1].startswith("-"):
             raise EvidenceError("cat-file requires an allowed mode and one object")

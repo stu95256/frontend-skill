@@ -1,27 +1,28 @@
-# Coverage batch body
+# Semantic coverage batch
 
 Populate only for coverage:
 ```text
-Inputs: {ASSIGNMENTS_AND_LEDGER_SLICE}, {COMPLETE_RAW_ACCEPTED_OUTPUTS},
-{NORMALIZED_RECORDS_AND_TRANSFORMATIONS}, {CRITERIA_AND_PINNED_SCOPE},
-{OPTIONAL_MECHANICAL_PREFLIGHT_REPORT}.
+Inputs: {ASSIGNMENTS_AND_SCOPE}, {COMPLETE_ACCEPTED_RAW_OUTPUTS},
+{ACTUAL_CRITERIA_AND_PINNED_SOURCE}, {MECHANICAL_PREFLIGHT_REPORT},
+{PROGRAM_GENERATED_COVERAGE_INPUT_ID}.
 
-Compare each accepted record with its actual raw response. Only lossless
-presentation normalization is allowed. Verify identities, actual criteria,
-explicit completed status, full assigned scope and independent-seat quorum for
-every required cell. Count each reviewer seat once; validators/consensus add no seats.
-Inspect all assigned artifacts; a preflight report does not replace them.
+For every assigned cell, assess whether actual review content and supplied
+criteria/source support full inspection. Check inappropriate metadata-only
+coverage, missing relevant contracts and distinct independent assignments.
+For retired parents, inspect the recorded recovery reason and active replacements
+for complete scope and independence; parent and replacement are not extra seats.
+A skill_read flag, reviewed_scope list or clean result alone is not proof.
+Do not demand positive findings from clean code. Inspect original review/source
+bytes for semantic scope and criteria judgments; a preflight report cannot
+replace that inspection.
 
-Return raw_finding_inventory=[{raw_id, finding_ids}], with exactly one row for
-every required accepted raw artifact, listing every finding ID actually present
-(including [] for a clean result). Compare against the full raw findings array,
-not a coordinator summary or count; never erase a finding during normalization.
-Use (raw_id, finding_id) as the original identity. Missing/unreadable inventory
-is an error, never an inferred empty list. This audit does not wait for candidate
-deduplication; the final manifest checks the resulting mapping.
+The program owns strict JSON, raw/normalized fidelity, identity checks, finding
+inventory and seat counting. Do not repeat them or emit a competing inventory.
+Identify exact missing origins/paths when decisive context is unavailable.
 
-Report affected IDs, concrete gaps and corrected per-cell totals. Do not validate
-claim truth or a global verdict in this batch. Terminal failures remain explicit
-coverage gaps; missing optional markers alone are not failures.
+Return input_id={PROGRAM_GENERATED_COVERAGE_INPUT_ID}. Report affected cell IDs
+and concrete semantic gaps. checked_ids/unresolved_ids partition assigned cells.
+Do not validate claim truth or a global verdict. Unresolved active failures remain
+explicit gaps; no raw_finding_inventory or per-cell recount is needed.
 finding_checks=[]; verdict_supported=false.
 ```
