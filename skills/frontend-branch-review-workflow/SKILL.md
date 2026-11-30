@@ -16,11 +16,11 @@ Read the [shared contract](../frontend-staged-review-workflow/references/review-
 
 1. Resolve/fetch under the branch procedure and pin `source_sha`, `target_sha` and one `merge_base_sha`. Contribution is exclusively merge-base-to-source; target-only changes are integration context.
 2. Batch independent captures and reuse frozen bytes. Exclude index/worktree/untracked content. Acquire changed files, relevant package/config/caller context and only risk-required dependency source.
-3. Select baseline and evidenced specialists using [Skill routing](../frontend-staged-review-workflow/references/skill-routing.md). Prepare complete [seat packets](templates/subagent-prompt.md), two independent completed seats per required cell and finite invocation budgets.
+3. Select baseline and evidenced specialists using [Skill routing](../frontend-staged-review-workflow/references/skill-routing.md). Prepare complete [seat packets](templates/subagent-prompt.md) and two independent completed seats per required cell.
 
 ## Review and finalize
 
-Submit one frozen plan per stage to the [Extension batch tool](../frontend-staged-review-workflow/references/batch-dispatch.md); the main agent never launches individual workers or retries. Default submission launches all ready jobs, with 60-second waits between failed attempts, five total attempts per job and a configurable 15-minute timeout per attempt. Results are persisted outside the checkout; only the final stage-manifest reference returns after every job settles. Read its per-job results in bounded chunks, aggregate/deduplicate primary findings, submit coverage/claim validation together, then the final-manifest stage. That gate waits for all required children and settled auxiliary status. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md).
+Submit one frozen plan per stage to the [Extension batch tool](../frontend-staged-review-workflow/references/batch-dispatch.md), then read its returned manifest and all referenced per-job outcomes in bounded chunks. Aggregate/deduplicate primary findings, submit coverage/claim validation together, then the final-manifest stage. That gate requires all required child results and auxiliary outcomes. Use the runtime and [validator packet assembly](../frontend-staged-review-workflow/templates/validator-prompt.md).
 
 Render [the Chinese report](templates/final-report.md) from the validated manifest. Later ref movement does not invalidate pinned objects; report reviewed SHAs without a final ref refresh.
 

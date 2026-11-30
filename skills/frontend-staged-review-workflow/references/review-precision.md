@@ -12,7 +12,7 @@ Consult when maintaining the evidence gate or evaluating false positives. These 
 
 ## Runtime and dependency sources
 
-Checked 2026-11-02. These sources support mechanics; retry budgets, Low/nit policy and batch sizes are this catalog's design choices, not claimed platform defaults.
+Checked 2026-11-02. These sources support mechanics; Low/nit policy and batch sizes are this catalog's design choices, not claimed platform defaults.
 
 For the checked Local call schema, native Copilot differences, inherited-role fallback risk and result-delivery limits, see [VS Code/Copilot compatibility](vscode-copilot-compatibility.md). It links the official migration guide and Microsoft's implementation, rather than treating another product's subagent API as a VS Code API.
 
@@ -39,6 +39,6 @@ Evaluate using fixed snapshots and a held-out set of previously adjudicated revi
 | Existing semantically equivalent helper/key with a new bypass / a merely similar helper in another domain | Evidenced nonblocking convention finding versus a preferred abstraction |
 | Installed source matching the lock entry and patch / stale node_modules or latest upstream source | Version-grounded implementation claim versus unresolved decisive evidence |
 | Azure MCP unavailable after a bounded attempt / a missing required code validator batch | Optional disclosed skip versus `Incomplete` |
-| A complete packet/result / missing excerpt, delivery tail or required batch IDs | Independently inspectable proof versus transport failure; fresh bounded retry without double-counting |
+| A complete packet/result / missing excerpt, delivery tail or required batch IDs | Independently inspectable proof versus an unresolved evidence gap; count each seat once |
 
 Record the model/version, packets, selected criteria, raw candidates, validator decisions and final findings. Human-adjudicate disputed and newly discovered claims. Compare final precision (valid findings / all findings), recall of known valid defects, false alarms on clean changes, unresolved review rate and review cost. Track rejected genuine defects as well as removed noise; filtering everything is not success. Repeat across comparable runs before claiming reduced false positives. Format checks and catalog tests do not measure reviewer accuracy.

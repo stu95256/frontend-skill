@@ -3,7 +3,7 @@
 Populate only after required children and auxiliary status settle:
 ```text
 Inputs: {FINAL_DRAFT_AND_HASH}, {FULL_REQUIRED_CELL_AND_CANDIDATE_INVENTORY},
-{ATTEMPT_LEDGER_AND_DISPOSITIONS}, {CHILD_IDS_HASHES_AND_ACCEPTED_RESULTS},
+{REVIEW_LEDGER_AND_DISPOSITIONS}, {CHILD_IDS_HASHES_AND_ACCEPTED_RESULTS},
 {COVERAGE_AUDITED_RAW_FINDING_INVENTORIES_AND_ORIGINAL_TO_CANDIDATE_MAP},
 {AUXILIARY_STATUS_AND_APPLICABLE_VERDICT_RULES}.
 
@@ -15,7 +15,7 @@ prevents full approval even when siblings passed.
 Union inspected coverage inventories by (raw_id, finding_id), including explicit
 empty lists for clean raw artifacts. Require every original pair to map to exactly
 one candidate/disposition row; reject missing/ambiguous mappings or unverifiable
-origins. Auxiliary/other-attempt candidates outside that inventory need their own
+origins. Candidates from auxiliary or superseded results need their own
 inspected raw origins and claim decisions; they never fill primary coverage or
 acquire the primary response schema.
 Many originals may map to one candidate only with verified root-cause/evidence

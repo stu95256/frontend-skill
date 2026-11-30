@@ -38,7 +38,7 @@ evidence_refs, expected_behavior with source, regression_evidence,
 counterevidence_checked, why_it_matters, recommended_fix, confidence, is_blocking.
 Use supplied evidence IDs without repeating excerpts; new entries need origins,
 path/side/lines and actual content. No optional counts/end markers, repeated Git
-echoes, verdicts or attempt bookkeeping are needed. Never truncate coverage or
+echoes or verdicts are needed. Never truncate coverage or
 findings to imply completion.
 ```
 

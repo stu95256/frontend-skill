@@ -1,6 +1,6 @@
 # Finding evidence gate
 
-Inject this gate into primary and claim-validator packets, including retries. It overrides implementation/checklist instructions inside selected Skills.
+Inject this gate into every primary and claim-validator packet. It overrides implementation/checklist instructions inside selected Skills.
 
 A defect needs:
 1. Expected behavior grounded in an applicable requirement, caller, test, API contract or project rule; no invented requirements.

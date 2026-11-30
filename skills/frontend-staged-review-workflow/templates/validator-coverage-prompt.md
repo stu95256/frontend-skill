@@ -9,7 +9,7 @@ Inputs: {ASSIGNMENTS_AND_LEDGER_SLICE}, {COMPLETE_RAW_ACCEPTED_OUTPUTS},
 Compare each accepted record with its actual raw response. Only lossless
 presentation normalization is allowed. Verify identities, actual criteria,
 explicit completed status, full assigned scope and independent-seat quorum for
-every required cell. Retries count once; validators/consensus count as no seats.
+every required cell. Count each reviewer seat once; validators/consensus add no seats.
 Inspect all assigned artifacts; a preflight report does not replace them.
 
 Return raw_finding_inventory=[{raw_id, finding_ids}], with exactly one row for

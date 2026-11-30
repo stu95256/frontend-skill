@@ -54,27 +54,29 @@ test('launches all twenty ready jobs and returns only after the last one settles
   assert.equal((await stage).filter(result => result.status === 'returned').length, 20);
 });
 
-test('four failures then success on attempt five, with exactly four 60-second waits', async () => {
+test('nine failures then success on attempt ten, with exactly nine 3-second waits', async () => {
   const item = prepare('retry');
   const waits: number[] = [];
   let calls = 0;
-  const result = await runStage([item], current => handle(++calls < 5 ? Promise.reject(new Error('connection interrupted')) : Promise.resolve(response(current))), new MemorySink(), {
+  const result = await runStage([item], current => handle(++calls < 10 ? Promise.reject(new Error('connection interrupted')) : Promise.resolve(response(current))), new MemorySink(), {
     ...options(), wait: async ms => { waits.push(ms); },
   });
   assert.equal(result[0]!.status, 'returned');
-  assert.equal(calls, 5);
-  assert.deepEqual(waits, [60_000, 60_000, 60_000, 60_000]);
+  assert.equal(calls, 10);
+  assert.deepEqual(waits, Array(9).fill(3_000));
 });
 
-test('five failures are terminal without a sixth invocation or rerunning a successful sibling', async () => {
+test('ten failures are terminal without an eleventh invocation or rerunning a successful sibling', async () => {
   const calls = new Map<string, number>();
+  const waits: number[] = [];
   const result = await runStage([prepare('good'), prepare('bad')], current => {
     calls.set(current.id, (calls.get(current.id) ?? 0) + 1);
     return handle(current.id === 'good' ? Promise.resolve(response(current)) : Promise.reject(new Error('disconnected')));
-  }, new MemorySink(), options());
+  }, new MemorySink(), { ...options(), wait: async ms => { waits.push(ms); } });
   assert.deepEqual(result.map(item => item.status), ['returned', 'failed']);
-  assert.equal(calls.get('good'), 1); assert.equal(calls.get('bad'), 5);
-  assert.equal(result[1]!.attempts.length, 5);
+  assert.equal(calls.get('good'), 1); assert.equal(calls.get('bad'), 10);
+  assert.equal(result[1]!.attempts.length, 10);
+  assert.deepEqual(waits, Array(9).fill(3_000));
 });
 
 test('error text in a fulfilled tool result is retried and exact raw text is retained', async () => {
@@ -82,8 +84,44 @@ test('error text in a fulfilled tool result is retried and exact raw text is ret
   const sink = new MemorySink();
   const result = await runStage([prepare('bad')], () => handle(Promise.resolve(raw)), sink, options());
   assert.equal(result[0]!.status, 'failed');
-  assert.equal(result[0]!.attempts.length, 5);
+  assert.equal(result[0]!.attempts.length, 10);
   assert.equal(sink.files.get(result[0]!.attempts[0]!.raw!.sha256), raw);
+});
+
+test('each failure selects its own delay from thrown or returned rate-limit messages', async () => {
+  const item = prepare('mixed-errors'); const sink = new MemorySink();
+  const waits: number[] = []; const progress: string[] = []; let calls = 0;
+  const result = await runStage([item], current => {
+    switch (++calls) {
+      case 1: return handle(Promise.reject(new Error('Agent interrupted: Rate limit exceeded. Try again later.')));
+      case 2: return handle(Promise.reject(new Error('connection interrupted')));
+      case 3: return handle(Promise.resolve('Agent interrupted: RATE LIMIT EXCEEDED\r\n'));
+      case 4: return handle(Promise.resolve('Agent error: connection reset'));
+      case 5: throw new Error('Rate limit exceeded during invocation');
+      case 6: return handle(Promise.reject('Rate limit exceeded'));
+      default: return handle(Promise.resolve(response(current)));
+    }
+  }, sink, { ...options(), wait: async ms => { waits.push(ms); }, progress: message => { progress.push(message); } });
+  assert.equal(result[0]!.status, 'returned'); assert.equal(calls, 7);
+  assert.deepEqual(waits, [60_000, 3_000, 60_000, 3_000, 60_000, 60_000]);
+  assert.deepEqual(progress.filter(message => message.includes('retry after')), waits.map(ms => `mixed-errors: retry after ${ms / 1_000} seconds`));
+  assert.equal(sink.files.get(result[0]!.attempts[2]!.raw!.sha256), 'Agent interrupted: RATE LIMIT EXCEEDED\r\n');
+});
+
+test('rate-limit classification survives a persisted journal between stages', async () => {
+  const item = prepare('persisted-rate-limit'); const sink = new MemorySink();
+  const controller = new AbortController(); const waits: number[] = [];
+  await runStage([item], () => handle(Promise.resolve('Agent interrupted: Rate limit exceeded')), sink, {
+    ...options(), signal: controller.signal, wait: async (ms, signal) => { controller.abort(); await sleep(ms, signal); },
+  });
+  const journal = new MemoryJournal();
+  journal.attempts = JSON.parse(JSON.stringify(item.journal.attempts));
+  assert.equal(journal.attempts[0]!.rateLimited, true);
+  const [result] = await runStage([{ ...item, journal }], current => handle(Promise.resolve(response(current))), sink, {
+    ...options(), wait: async ms => { waits.push(ms); },
+  });
+  assert.equal(result!.status, 'returned'); assert.equal(result!.attempts.length, 2);
+  assert.deepEqual(waits, [60_000]);
 });
 
 test('blocked review is returned for main-agent repair, without pretending acceptance or retrying blindly', async () => {
@@ -104,7 +142,7 @@ test('normalization preserves raw bytes and records the sole complete fence extr
 });
 
 test('timeout cancels and waits for settlement before retrying', async () => {
-  let running = false; let calls = 0;
+  let running = false; let calls = 0; const waits: number[] = [];
   const result = await runStage([prepare('timeout')], current => {
     assert.equal(running, false); running = true;
     if (++calls === 1) {
@@ -112,9 +150,24 @@ test('timeout cancels and waits for settlement before retrying', async () => {
       return { result: pending.promise, cancel() { running = false; pending.reject(new Error('cancel acknowledged')); } };
     }
     running = false; return handle(Promise.resolve(response(current)));
-  }, new MemorySink(), { ...options(), timeoutMs: 10 });
+  }, new MemorySink(), { ...options(), timeoutMs: 10, wait: async ms => { waits.push(ms); } });
   assert.equal(result[0]!.status, 'returned');
   assert.deepEqual(result[0]!.attempts.map(attempt => attempt.status), ['timeout', 'returned']);
+  assert.deepEqual(waits, [3_000]);
+});
+
+test('timeout acknowledgement retains rate-limit errors for the 60-second delay', async () => {
+  const waits: number[] = []; let calls = 0;
+  const [result] = await runStage([prepare('timeout-rate-limit')], current => {
+    if (++calls === 1) {
+      const pending = deferred<string>();
+      return { result: pending.promise, cancel() { pending.reject(new Error('Rate limit exceeded')); } };
+    }
+    return handle(Promise.resolve(response(current)));
+  }, new MemorySink(), { ...options(), timeoutMs: 10, wait: async ms => { waits.push(ms); } });
+  assert.equal(result!.status, 'returned');
+  assert.match(result!.attempts[0]!.error!, /Attempt timed out; Rate limit exceeded/);
+  assert.deepEqual(waits, [60_000]);
 });
 
 test('unacknowledged cancellation retains the lock, interrupts the stage and never duplicates the call', async () => {
@@ -129,7 +182,7 @@ test('unacknowledged cancellation retains the lock, interrupts the stage and nev
 test('user cancellation during retry delay prevents any further dispatch', async () => {
   const controller = new AbortController(); let calls = 0;
   const result = await runStage([prepare('cancel')], () => { calls++; return handle(Promise.reject(new Error('interrupted'))); }, new MemorySink(), {
-    ...options(), signal: controller.signal, wait: async (_ms, signal) => { controller.abort(); await sleep(60_000, signal); },
+    ...options(), signal: controller.signal, wait: async (ms, signal) => { controller.abort(); await sleep(ms, signal); },
   });
   assert.equal(calls, 1); assert.equal(result[0]!.status, 'cancelled');
 });
@@ -174,11 +227,11 @@ test('retry cooldown releases capacity so a queued sibling can execute', async (
   assert.deepEqual(sequence, ['a', 'b', 'a']);
 });
 
-test('prior attempts consume the same five-attempt budget across correction stages', async () => {
+test('prior attempts consume the same ten-attempt budget across correction stages', async () => {
   const item = prepare('lineage'); let calls = 0;
   await runStage([item], () => { calls++; return handle(Promise.reject(new Error('interrupted'))); }, new MemorySink(), options());
   const second = await runStage([item], () => { calls++; return handle(Promise.resolve(response(item.job))); }, new MemorySink(), options());
-  assert.equal(calls, 5); assert.equal(second[0]!.status, 'failed');
+  assert.equal(calls, 10); assert.equal(second[0]!.status, 'failed');
 });
 
 test('unchanged assignments reuse success even when expected keys are reordered', async () => {
@@ -249,12 +302,12 @@ test('legacy results without assignment metadata are audited but never reused as
   assert.equal(calls, 2); assert.equal(result!.attempts.length, 2);
 });
 
-test('changing assignment identity cannot reset an exhausted five-attempt budget', async () => {
+test('changing assignment identity cannot reset an exhausted ten-attempt budget', async () => {
   const item = prepare('exhausted'); const sink = new MemorySink(); let calls = 0;
   await runStage([item], () => { calls++; return handle(Promise.reject(new Error('interrupted'))); }, sink, options());
   const changed = { ...item, job: { ...item.job, agentName: 'Frontend Security Reviewer' as const } };
   const [result] = await runStage([changed], current => { calls++; return handle(Promise.resolve(response(current))); }, sink, options());
-  assert.equal(calls, 5); assert.equal(result!.status, 'failed'); assert.equal(result!.attempts.length, 5);
+  assert.equal(calls, 10); assert.equal(result!.status, 'failed'); assert.equal(result!.attempts.length, 10);
 });
 
 test('duplicate keys, surrounding prose, wrong identities and truncated JSON are rejected', () => {

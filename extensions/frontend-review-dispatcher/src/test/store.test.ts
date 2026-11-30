@@ -76,13 +76,13 @@ test('full disk-backed stage preserves successful and failed jobs in a small fin
     assert.ok(manifestBytes.length < 5_000);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
     assert.equal(manifest.state, 'settled'); assert.equal(manifest.counts.returned, 1); assert.equal(manifest.counts.failed, 1);
-    assert.equal(manifest.jobs[1].attempts, 5); assert.equal(manifest.jobs[1].status, 'failed');
+    assert.equal(manifest.jobs[1].attempts, 10); assert.equal(manifest.jobs[1].status, 'failed');
     const success = JSON.parse((await f.store.read(manifest.jobs[0].result.path)).toString('utf8'));
     assert.equal((await f.store.read(success.attempts[0].raw.path)).toString('utf8'), raw);
     // Repair stages cannot reset the consumed budget by repeating the same job ID.
     const repair = { ...f.plan, stageId: 'repair', kind: 'repair' as const };
     const next = await StageStore.create(f.store, repair, Buffer.from(JSON.stringify(repair)));
-    const journal = await next.journal(bad); assert.equal(journal.attempts.length, 5); await journal.release(false);
+    const journal = await next.journal(bad); assert.equal(journal.attempts.length, 10); await journal.release(false);
   } finally { await f.cleanup(); }
 });
 

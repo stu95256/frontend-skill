@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { promisify } from 'node:util';
-import { Artifact, Job, Plan, strictJson } from './protocol.js';
+import { Artifact, Job, MAX_ATTEMPTS, Plan, strictJson } from './protocol.js';
 import type { Attempt, JobResult } from './scheduler.js';
 
 const execute = promisify(execFile);
@@ -124,7 +124,7 @@ export class StageStore {
     await fs.mkdir(lock); // Left in place on an unknown outcome or host crash.
     try {
       const attempts: Attempt[] = [];
-      for (let n = 1; n <= 5; n++) {
+      for (let n = 1; n <= MAX_ATTEMPTS; n++) {
         const start = path.join(directory, `${n}-start.json`);
         try { await fs.access(start); }
         catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') break; throw error; }

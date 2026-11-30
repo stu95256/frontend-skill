@@ -2,7 +2,7 @@
   "name": "frontend-review-dispatcher",
   "displayName": "Frontend Review Dispatcher",
   "description": "Run a complete frontend review stage through named Local subagents, with retries and file-backed results.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "frontend-skill",
   "repository": { "type": "git", "url": "https://github.com/stu95256/frontend-skill.git", "directory": "extensions/frontend-review-dispatcher" },
   "license": "MIT",
@@ -67,7 +67,7 @@
         "toolReferenceName": "runStage",
         "displayName": "Run Frontend Review Stage",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Execute a complete frozen staged/branch review stage from an external JSON plan. The extension launches named subagents directly, retries execution failures up to five attempts with 60-second waits, persists every result, and returns only the final manifest path and counts after all jobs settle. Read the manifest and its referenced task files in bounded chunks. Requires VS Code Local. Inspection workers use their agent-file model configuration; only validator jobs require an explicit plan/settings model. Never launch the same stage twice to poll it.",
+        "modelDescription": "Execute a complete frozen staged/branch review stage from an external JSON plan. The extension launches named subagents directly and allows up to ten total execution attempts per job, including the first. Each job retries independently after 60 seconds when its latest failure message contains Rate limit exceeded (case-insensitive), otherwise after 3 seconds. It persists every result and returns only the final manifest path and counts after all jobs settle. Read the manifest and its referenced task files in bounded chunks. Requires VS Code Local. Inspection workers use their agent-file model configuration; only validator jobs require an explicit plan/settings model. Never launch the same stage twice to poll it.",
         "inputSchema": {
           "type": "object",
           "properties": {

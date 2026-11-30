@@ -1,6 +1,7 @@
 export const WORKERS = ['Frontend Reviewer', 'Frontend Security Reviewer', 'Frontend Review Validator'] as const;
-export const MAX_ATTEMPTS = 5;
-export const RETRY_DELAY_MS = 60_000;
+export const MAX_ATTEMPTS = 10;
+export const RETRY_DELAY_MS = 3_000;
+export const RATE_LIMIT_RETRY_DELAY_MS = 60_000;
 
 export interface Artifact {
   id: string;

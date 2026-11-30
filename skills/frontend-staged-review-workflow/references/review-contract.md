@@ -1,6 +1,6 @@
 # Shared Frontend Review Contract
 
-The mode entrypoint owns Git scope. This contract owns acceptance, coverage and verdicts. Read [runtime](runtime-and-evidence.md) for execution and evidence transport; [Skill routing](skill-routing.md) for coordinator-only selection; and [the finding gate](finding-gate.md) for primary reviewers and claim validators. Read each once and inject only applicable rules into self-contained packets.
+The mode entrypoint owns Git scope. This contract owns acceptance, coverage and verdicts. Read [runtime](runtime-and-evidence.md) for stage submission and returned evidence; [Skill routing](skill-routing.md) for coordinator-only selection; and [the finding gate](finding-gate.md) for primary reviewers and claim validators. Read each once and inject only applicable rules into self-contained packets.
 
 ## Review boundary
 
@@ -15,9 +15,9 @@ Always select `code-review-and-quality` once. Every specialist needs changed-hun
 Required coverage cells are `(skill, path/hunk)`:
 - Baseline covers every changed file/hunk, including deletions, renames, config and lockfiles.
 - Specialists cover every hunk assigned to their risk, with pinned callers/contracts available.
-- Every cell needs at least two independent completed valid seats; disjoint assignments, shards, retries and validators cannot lower or fill that quorum.
+- Every cell needs at least two independent completed valid seats; disjoint assignments, shards and validators cannot lower or fill that quorum.
 - Each seat explicitly partitions its assignment into `reviewed_scope` and `unreviewed_scope`. Only complete inspection counts. Unsupported binaries or inaccessible behavior remain gaps; irrelevant assets may have justified metadata-only coverage.
-- Seats have distinct IDs/angles and stay blind to other findings. Retries replace attempts, retain lineage/counters and count once. Validators and consensus passes add no primary seats.
+- Seats have distinct IDs/angles and stay blind to other findings. Multiple results for the same seat retain assignment lineage and count once. Validators and consensus passes add no primary seats.
 
 Accept a seat only with matching packet/reviewer/snapshot/scope/Skill identity, actual read/injected criteria, explicit `completed` status, full assigned coverage and explicit supported findings (including `[]`). Require persisted raw output, faithful normalization and accessible evidence. `blocked`/`degraded`/partial/failed or simulated outputs never count. Optional schema echoes, counts and end markers are diagnostics; contradictory echoes still signal an integrity error.
 

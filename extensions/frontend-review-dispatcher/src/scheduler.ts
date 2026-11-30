@@ -1,4 +1,4 @@
-import { Artifact, Job, MAX_ATTEMPTS, RETRY_DELAY_MS, normalizeResult } from './protocol.js';
+import { Artifact, Job, MAX_ATTEMPTS, RATE_LIMIT_RETRY_DELAY_MS, RETRY_DELAY_MS, normalizeResult } from './protocol.js';
 
 export interface Attempt {
   number: number;
@@ -15,6 +15,8 @@ export interface Attempt {
   startedAt: string;
   endedAt: string;
   error?: string;
+  // Retain classification when raw error text is replaced by a parse error.
+  rateLimited?: boolean;
   raw?: Artifact;
   normalized?: Artifact;
 }
@@ -120,7 +122,9 @@ async function observe(handle: Handle, options: Options): Promise<{ status: Atte
   ]);
   clearTimeout(grace);
   if (!acknowledgement) return { status: 'unknown', error: `${first.error}; cancellation did not settle the tool call. No duplicate invocation was started.` };
-  return { ...first, ...(acknowledgement.status === 'returned' ? { raw: acknowledgement.raw } : {}) };
+  return { ...first, ...(acknowledgement.status === 'returned'
+    ? { raw: acknowledgement.raw }
+    : { error: `${first.error}; ${acknowledgement.error}` }) };
 }
 
 export async function runStage(prepared: PreparedJob[], invoke: Invoke, sink: Sink, options: Options): Promise<JobResult[]> {
@@ -141,9 +145,12 @@ export async function runStage(prepared: PreparedJob[], invoke: Invoke, sink: Si
       } else {
         while (journal.attempts.length < MAX_ATTEMPTS) {
           if (controller.signal.aborted) { status = 'cancelled'; break; }
-          if (journal.attempts.length > 0 && journal.attempts.at(-1)?.status !== 'returned') {
-            options.progress?.(`${job.id}: retry after 60 seconds`);
-            await wait(RETRY_DELAY_MS, controller.signal);
+          const previous = journal.attempts.at(-1);
+          if (previous && previous.status !== 'returned') {
+            const delay = previous.rateLimited || /rate limit exceeded/i.test(previous.error ?? '')
+              ? RATE_LIMIT_RETRY_DELAY_MS : RETRY_DELAY_MS;
+            options.progress?.(`${job.id}: retry after ${delay / 1_000} seconds`);
+            await wait(delay, controller.signal);
           }
           const release = await options.capacity.acquire(controller.signal);
           let attempt: Attempt;
@@ -173,6 +180,9 @@ export async function runStage(prepared: PreparedJob[], invoke: Invoke, sink: Si
                   attempt.error = failure instanceof Error ? failure.message : String(failure);
                 }
               }
+            }
+            if (attempt.status !== 'returned') {
+              attempt.rateLimited = /rate limit exceeded/i.test(`${attempt.error ?? ''}\n${observed.raw ?? ''}`);
             }
             await journal.finish(attempt);
             error = attempt.error;
